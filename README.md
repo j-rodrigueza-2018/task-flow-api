@@ -24,7 +24,7 @@ It provides complete management for Users, Boards and Tasks, including role-base
 
 ## 🛠️ Tech Stack
 
-* **Language:** PHP 8.5
+* **Language:** PHP 8.6
 * **Framework:** Slim Framework 4
 * **Database:** PostgreSQL 18
 * **Testing:** PHPUnit 13.4
