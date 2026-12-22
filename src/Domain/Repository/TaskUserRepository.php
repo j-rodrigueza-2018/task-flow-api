@@ -36,4 +36,13 @@ interface TaskUserRepository
      * @return TaskUser|null The found relationship or null if not found.
      */
     public function findByTaskAndUser(string $task_id, string $user_id): ?TaskUser;
+
+    /**
+     * Finds all user assignments for a given task.
+     *
+     * @param string $task_id The ID of the task.
+     *
+     * @return TaskUser[] An array of task-user relationships.
+     */
+    public function findByTaskId(string $task_id): array;
 }

@@ -66,4 +66,23 @@ final class PostgresTaskUserRepository implements TaskUserRepository
             created_at: new DateTimeImmutable($row['created_at'])
         );
     }
+
+    #[Override]
+    public function findByTaskId(string $task_id): array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM task_users WHERE task_id = :task_id ORDER BY created_at ASC');
+        $stmt->execute(['task_id' => $task_id]);
+
+        $task_users = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $task_users[] = new TaskUser(
+                id: $row['id'],
+                task_id: $row['task_id'],
+                user_id: $row['user_id'],
+                created_at: new DateTimeImmutable($row['created_at'])
+            );
+        }
+
+        return $task_users;
+    }
 }
