@@ -11,12 +11,15 @@ use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use PDO;
+use Throwable;
 
 final class CreateBoardUseCase
 {
     public function __construct(
         private readonly BoardRepository $board_repository,
-        private readonly BoardUserRepository $board_user_repository
+        private readonly BoardUserRepository $board_user_repository,
+        private readonly PDO $pdo
     ) {}
 
     public function execute(string $requester_id, string $name, ?string $description = null): Board
@@ -33,18 +36,26 @@ final class CreateBoardUseCase
             updated_at: new DateTimeImmutable()
         );
 
-        $this->board_repository->save($board);
+        $this->pdo->beginTransaction();
+        try {
+            $this->board_repository->save($board);
 
-        $board_user = new BoardUser(
-            id: uuid_create(UUID_TYPE_RANDOM),
-            board_id: $board->getId(),
-            user_id: $requester_id,
-            role: BoardRole::OWNER,
-            created_at: new DateTimeImmutable(),
-            updated_at: new DateTimeImmutable()
-        );
+            $board_user = new BoardUser(
+                id: uuid_create(UUID_TYPE_RANDOM),
+                board_id: $board->getId(),
+                user_id: $requester_id,
+                role: BoardRole::OWNER,
+                created_at: new DateTimeImmutable(),
+                updated_at: new DateTimeImmutable()
+            );
 
-        $this->board_user_repository->save($board_user);
+            $this->board_user_repository->save($board_user);
+
+            $this->pdo->commit();
+        } catch (Throwable $exception) {
+            $this->pdo->rollBack();
+            throw $exception;
+        }
 
         return $board;
     }

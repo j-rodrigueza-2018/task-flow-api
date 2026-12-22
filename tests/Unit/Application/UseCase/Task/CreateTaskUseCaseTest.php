@@ -15,6 +15,7 @@ use App\Domain\Repository\TaskUserRepository;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Override;
+use PDO;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -23,6 +24,7 @@ final class CreateTaskUseCaseTest extends TestCase
     private TaskRepository&MockObject $task_repository_mock;
     private TaskUserRepository&MockObject $task_user_repository_mock;
     private BoardUserRepository&MockObject $board_user_repository_mock;
+    private PDO&MockObject $pdo_mock;
     private CreateTaskUseCase $use_case;
 
     #[Override]
@@ -31,11 +33,13 @@ final class CreateTaskUseCaseTest extends TestCase
         $this->task_repository_mock = $this->createMock(TaskRepository::class);
         $this->task_user_repository_mock = $this->createMock(TaskUserRepository::class);
         $this->board_user_repository_mock = $this->createMock(BoardUserRepository::class);
+        $this->pdo_mock = $this->createMock(PDO::class);
 
         $this->use_case = new CreateTaskUseCase(
             task_repository: $this->task_repository_mock,
             task_user_repository: $this->task_user_repository_mock,
-            board_user_repository: $this->board_user_repository_mock
+            board_user_repository: $this->board_user_repository_mock,
+            pdo: $this->pdo_mock
         );
     }
 

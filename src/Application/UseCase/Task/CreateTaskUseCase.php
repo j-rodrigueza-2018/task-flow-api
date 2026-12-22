@@ -11,13 +11,16 @@ use App\Domain\Repository\TaskRepository;
 use App\Domain\Repository\TaskUserRepository;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use PDO;
+use Throwable;
 
 final class CreateTaskUseCase
 {
     public function __construct(
         private readonly TaskRepository $task_repository,
         private readonly TaskUserRepository $task_user_repository,
-        private readonly BoardUserRepository $board_user_repository
+        private readonly BoardUserRepository $board_user_repository,
+        private readonly PDO $pdo
     ) {}
 
     public function execute(string $user_id, string $board_id, string $title, ?string $description = null): Task
@@ -37,16 +40,24 @@ final class CreateTaskUseCase
             updated_at: new DateTimeImmutable()
         );
 
-        $this->task_repository->save($task);
+        $this->pdo->beginTransaction();
+        try {
+            $this->task_repository->save($task);
 
-        $task_user = new TaskUser(
-            id: uuid_create(UUID_TYPE_RANDOM),
-            task_id: $task->getId(),
-            user_id: $user_id,
-            created_at: new DateTimeImmutable()
-        );
+            $task_user = new TaskUser(
+                id: uuid_create(UUID_TYPE_RANDOM),
+                task_id: $task->getId(),
+                user_id: $user_id,
+                created_at: new DateTimeImmutable()
+            );
 
-        $this->task_user_repository->save($task_user);
+            $this->task_user_repository->save($task_user);
+
+            $this->pdo->commit();
+        } catch (Throwable $exception) {
+            $this->pdo->rollBack();
+            throw $exception;
+        }
 
         return $task;
     }
