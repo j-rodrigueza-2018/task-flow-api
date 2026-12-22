@@ -115,8 +115,7 @@ final class CreateBoardController
             $response->getBody()->write(
                 json_encode([
                     'status' => 'error',
-                    'message' => 'Internal server error.',
-                    'debug' => $exception->getMessage()
+                    'message' => 'Internal server error.'
                 ])
             );
 

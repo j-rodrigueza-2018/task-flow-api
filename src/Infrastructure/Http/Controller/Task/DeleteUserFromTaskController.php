@@ -104,8 +104,7 @@ final class DeleteUserFromTaskController
             $response->getBody()->write(
                 json_encode([
                     'status' => 'error',
-                    'message' => 'An unexpected error occurred while deleting the user from the task.',
-                    'debug' => $exception->getMessage()
+                    'message' => 'An unexpected error occurred while deleting the user from the task.'
                 ])
             );
 

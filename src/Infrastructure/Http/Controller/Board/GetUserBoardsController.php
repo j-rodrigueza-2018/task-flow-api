@@ -108,8 +108,7 @@ final class GetUserBoardsController
             $response->getBody()->write(
                 json_encode([
                     'status' => 'error',
-                    'message' => 'An error occurred while retrieving user boards.',
-                    'debug' => $exception->getMessage()
+                    'message' => 'An error occurred while retrieving user boards.'
                 ])
             );
 

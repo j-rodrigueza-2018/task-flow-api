@@ -74,8 +74,7 @@ final class GetUserTasksController
             $response->getBody()->write(
                 json_encode([
                     'status' => 'error',
-                    'message' => 'An error occurred while retrieving user tasks.',
-                    'debug' => $exception->getMessage()
+                    'message' => 'An error occurred while retrieving user tasks.'
                 ])
             );
 

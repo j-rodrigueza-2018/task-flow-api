@@ -126,8 +126,7 @@ final class DeleteUserFromBoardController
             $response->getBody()->write(
                 json_encode([
                     'status' => 'error',
-                    'message' => 'An unexpected error occurred while deleting the user from the board.',
-                    'debug' => $exception->getMessage()
+                    'message' => 'An unexpected error occurred while deleting the user from the board.'
                 ])
             );
 

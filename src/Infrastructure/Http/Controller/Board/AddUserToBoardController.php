@@ -166,8 +166,7 @@ final class AddUserToBoardController
             $response->getBody()->write(
                 json_encode([
                     'status' => 'error',
-                    'message' => 'An unexpected error occurred while adding the user to the board.',
-                    'debug' => $exception->getMessage()
+                    'message' => 'An unexpected error occurred while adding the user to the board.'
                 ])
             );
 

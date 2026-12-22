@@ -102,8 +102,7 @@ final class GetBoardController
         } catch (Throwable $exception) {
             $payload = json_encode([
                 'status' => 'error',
-                'message' => 'An error occurred while retrieving the board.',
-                'debug' => $exception->getMessage()
+                'message' => 'An error occurred while retrieving the board.'
             ]);
 
             $response->getBody()->write($payload);

@@ -119,8 +119,7 @@ final class AddUserToTaskController
             $response->getBody()->write(
                 json_encode([
                     'status' => 'error',
-                    'message' => 'An unexpected error occurred while adding the user to the task.',
-                    'debug' => $exception->getMessage()
+                    'message' => 'An unexpected error occurred while adding the user to the task.'
                 ])
             );
 

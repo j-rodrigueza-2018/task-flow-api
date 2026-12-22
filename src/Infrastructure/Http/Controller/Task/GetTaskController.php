@@ -98,8 +98,7 @@ final class GetTaskController
         } catch (Throwable $exception) {
             $payload = json_encode([
                 'status' => 'error',
-                'message' => 'An error occurred while retrieving the task.',
-                'debug' => $exception->getMessage()
+                'message' => 'An error occurred while retrieving the task.'
             ]);
 
             $response->getBody()->write($payload);

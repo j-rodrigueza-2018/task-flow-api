@@ -146,8 +146,7 @@ final class UpdateTaskController
             $response->getBody()->write(
                 json_encode([
                     'status' => 'error',
-                    'message' => 'An error occurred while updating the task.',
-                    'debug' => $exception->getMessage()
+                    'message' => 'An error occurred while updating the task.'
                 ])
             );
 
