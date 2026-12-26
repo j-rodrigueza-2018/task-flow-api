@@ -51,6 +51,10 @@ final class DeleteUserFromBoardUseCase
             if ($target_member->getRole() === BoardRole::OWNER) {
                 throw new DomainException('An owner cannot be removed from the board.');
             }
+
+            if (!$requester_member->getRole()->canManageMember($target_member->getRole())) {
+                throw new DomainException('Only owners can remove admins from the board.');
+            }
         }
 
         $this->board_user_repository->delete($board_id, $user_id);

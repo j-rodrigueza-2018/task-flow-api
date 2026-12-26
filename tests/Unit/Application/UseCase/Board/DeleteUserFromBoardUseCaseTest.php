@@ -270,6 +270,54 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
         }
     }
 
+    public function testItThrowsExceptionIfAdminTriesToRemoveAnotherAdmin(): void
+    {
+        $board_id = uuid_create(UUID_TYPE_RANDOM);
+        $user_id = uuid_create(UUID_TYPE_RANDOM);
+        $requester_id = uuid_create(UUID_TYPE_RANDOM);
+        $now = new DateTimeImmutable();
+
+        $this->board_user_repository_mock
+            ->expects($this->exactly(2))
+            ->method('findByBoardAndUser')
+            ->willReturnMap([
+                [$board_id, $user_id, new BoardUser(uuid_create(UUID_TYPE_RANDOM), $board_id, $user_id, BoardRole::ADMIN, $now, $now)],
+                [$board_id, $requester_id, new BoardUser(uuid_create(UUID_TYPE_RANDOM), $board_id, $requester_id, BoardRole::ADMIN, $now, $now)],
+            ]);
+
+        $this->board_user_repository_mock
+            ->expects($this->never())
+            ->method('delete');
+
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessageIs('Only owners can remove admins from the board.');
+
+        $this->use_case->execute($board_id, $user_id, $requester_id);
+    }
+
+    public function testItDeletesAdminWhenRequesterIsOwner(): void
+    {
+        $board_id = uuid_create(UUID_TYPE_RANDOM);
+        $user_id = uuid_create(UUID_TYPE_RANDOM);
+        $requester_id = uuid_create(UUID_TYPE_RANDOM);
+        $now = new DateTimeImmutable();
+
+        $this->board_user_repository_mock
+            ->expects($this->exactly(2))
+            ->method('findByBoardAndUser')
+            ->willReturnMap([
+                [$board_id, $user_id, new BoardUser(uuid_create(UUID_TYPE_RANDOM), $board_id, $user_id, BoardRole::ADMIN, $now, $now)],
+                [$board_id, $requester_id, new BoardUser(uuid_create(UUID_TYPE_RANDOM), $board_id, $requester_id, BoardRole::OWNER, $now, $now)],
+            ]);
+
+        $this->board_user_repository_mock
+            ->expects($this->once())
+            ->method('delete')
+            ->with($board_id, $user_id);
+
+        $this->use_case->execute($board_id, $user_id, $requester_id);
+    }
+
     public function testItDeletesUserWhenUserIsRemovingThemselves(): void
     {
         $board_id = uuid_create(UUID_TYPE_RANDOM);
