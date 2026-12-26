@@ -47,6 +47,10 @@ final class AddUserToBoardUseCase
             throw new DomainException('Requester does not have permission to add users to this board.');
         }
 
+        if (!$requester_user->getRole()->canManageMember($board_role)) {
+            throw new DomainException('Requester does not have permission to assign this role.');
+        }
+
         $existing_member = $this->board_user_repository->findByBoardAndUser($board_id, $user_id);
         if ($existing_member) {
             throw new DomainException('The user is already a member of this board.');

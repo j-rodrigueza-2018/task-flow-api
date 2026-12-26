@@ -14,6 +14,7 @@ use DateTimeImmutable;
 use DomainException;
 use InvalidArgumentException;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -185,6 +186,44 @@ final class AddUserToBoardUseCaseTest extends TestCase
         } catch (DomainException $exception) {
             $this->assertEquals('Requester does not have permission to add users to this board.', $exception->getMessage());
         }
+    }
+
+    public static function forbiddenRoleAssignments(): array
+    {
+        return [
+            'owner assigns owner' => [BoardRole::OWNER, BoardRole::OWNER],
+            'admin assigns owner' => [BoardRole::ADMIN, BoardRole::OWNER],
+            'admin assigns admin' => [BoardRole::ADMIN, BoardRole::ADMIN],
+        ];
+    }
+
+    #[DataProvider('forbiddenRoleAssignments')]
+    public function testItThrowsExceptionIfRequesterCannotAssignTheRole(BoardRole $requester_role, BoardRole $assigned_role): void
+    {
+        $board_id = uuid_create(UUID_TYPE_RANDOM);
+        $requester_id = uuid_create(UUID_TYPE_RANDOM);
+        $now = new DateTimeImmutable();
+
+        $this->board_repository_mock
+            ->expects($this->once())
+            ->method('findById')
+            ->with($board_id)
+            ->willReturn(new Board($board_id, 'Test Board', null, $now, $now));
+
+        $this->board_user_repository_mock
+            ->expects($this->once())
+            ->method('findByBoardAndUser')
+            ->with($board_id, $requester_id)
+            ->willReturn(new BoardUser(uuid_create(UUID_TYPE_RANDOM), $board_id, $requester_id, $requester_role, $now, $now));
+
+        $this->board_user_repository_mock
+            ->expects($this->never())
+            ->method('save');
+
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessageIs('Requester does not have permission to assign this role.');
+
+        $this->use_case->execute($board_id, uuid_create(UUID_TYPE_RANDOM), $assigned_role, $requester_id);
     }
 
     public function testItThrowsExceptionIfUserIsAlreadyMember(): void
