@@ -37,7 +37,7 @@ final class DeleteUserFromTaskUseCase
         }
 
         $board_member = $this->board_user_repository->findByBoardAndUser($task->getBoardId(), $requester_id);
-        if (!$board_member) {
+        if (!$board_member || !$board_member->getRole()->canManageTasks()) {
             throw new InvalidArgumentException('You do not have permission to remove users from this task.');
         }
 

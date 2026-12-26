@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Application\UseCase\Task;
 
 use App\Domain\Entity\Task;
-use App\Domain\Enum\BoardRole;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use App\Domain\Repository\TaskRepository;
@@ -46,7 +45,7 @@ final class UpdateTaskUseCase
         }
 
         $source_member = $this->board_user_repository->findByBoardAndUser($task->getBoardId(), $requester_id);
-        if (!$source_member || $source_member->getRole() === BoardRole::VIEWER) {
+        if (!$source_member || !$source_member->getRole()->canManageTasks()) {
             throw new InvalidArgumentException('User does not have permission to update this task.');
         }
 
@@ -58,7 +57,7 @@ final class UpdateTaskUseCase
             }
 
             $target_member = $this->board_user_repository->findByBoardAndUser($board_id, $requester_id);
-            if (!$target_member || $target_member->getRole() === BoardRole::VIEWER) {
+            if (!$target_member || !$target_member->getRole()->canManageTasks()) {
                 throw new InvalidArgumentException('User does not have permission to move tasks to the target board.');
             }
         }

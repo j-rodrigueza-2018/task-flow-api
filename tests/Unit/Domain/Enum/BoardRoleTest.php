@@ -9,6 +9,22 @@ use PHPUnit\Framework\TestCase;
 
 final class BoardRoleTest extends TestCase
 {
+    public function testOnlyOwnersAndAdminsCanEditBoards(): void
+    {
+        $this->assertTrue(BoardRole::OWNER->canEditBoard());
+        $this->assertTrue(BoardRole::ADMIN->canEditBoard());
+        $this->assertFalse(BoardRole::MEMBER->canEditBoard());
+        $this->assertFalse(BoardRole::VIEWER->canEditBoard());
+    }
+
+    public function testEveryoneExceptViewersCanManageTasks(): void
+    {
+        $this->assertTrue(BoardRole::OWNER->canManageTasks());
+        $this->assertTrue(BoardRole::ADMIN->canManageTasks());
+        $this->assertTrue(BoardRole::MEMBER->canManageTasks());
+        $this->assertFalse(BoardRole::VIEWER->canManageTasks());
+    }
+
     public function testItOnlyManagesMembersWithAllowedRoles(): void
     {
         $manageable_roles = [

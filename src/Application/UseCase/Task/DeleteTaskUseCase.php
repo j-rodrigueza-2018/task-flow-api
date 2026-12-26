@@ -31,7 +31,7 @@ final class DeleteTaskUseCase
         }
 
         $board_user = $this->board_user_repository->findByBoardAndUser($task->getBoardId(), $requester_id);
-        if (!$board_user) {
+        if (!$board_user || !$board_user->getRole()->canManageTasks()) {
             throw new InvalidArgumentException('User does not have permission to delete this task.');
         }
 

@@ -26,7 +26,7 @@ final class CreateTaskUseCase
     public function execute(string $user_id, string $board_id, string $title, ?string $description = null): Task
     {
         $board_user = $this->board_user_repository->findByBoardAndUser($board_id, $user_id);
-        if (!$board_user) {
+        if (!$board_user || !$board_user->getRole()->canManageTasks()) {
             throw new InvalidArgumentException('User does not have permission to create tasks in this board.');
         }
         

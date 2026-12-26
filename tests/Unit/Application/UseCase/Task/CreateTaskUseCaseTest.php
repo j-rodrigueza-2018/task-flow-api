@@ -70,6 +70,28 @@ final class CreateTaskUseCaseTest extends TestCase
         }
     }
 
+    public function testItThrowsExceptionIfRequesterIsViewer(): void
+    {
+        $board_id = uuid_create(UUID_TYPE_RANDOM);
+        $requester_id = uuid_create(UUID_TYPE_RANDOM);
+        $now = new DateTimeImmutable();
+
+        $this->board_user_repository_mock
+            ->expects($this->once())
+            ->method('findByBoardAndUser')
+            ->with($board_id, $requester_id)
+            ->willReturn(new BoardUser(uuid_create(UUID_TYPE_RANDOM), $board_id, $requester_id, BoardRole::VIEWER, $now, $now));
+
+        $this->task_repository_mock
+            ->expects($this->never())
+            ->method('save');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs('User does not have permission to create tasks in this board.');
+
+        $this->use_case->execute($requester_id, $board_id, 'New Task');
+    }
+
     public function testItCreatesTaskSuccessfully(): void
     {
         $user_id = uuid_create(UUID_TYPE_RANDOM);

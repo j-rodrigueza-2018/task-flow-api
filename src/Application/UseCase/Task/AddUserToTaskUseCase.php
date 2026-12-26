@@ -39,7 +39,7 @@ final class AddUserToTaskUseCase
         }
 
         $requester_member = $this->board_user_repository->findByBoardAndUser($task->getBoardId(), $requester_id);
-        if (!$requester_member) {
+        if (!$requester_member || !$requester_member->getRole()->canManageTasks()) {
             throw new InvalidArgumentException('You do not have permission to assign users to this task.');
         }
 

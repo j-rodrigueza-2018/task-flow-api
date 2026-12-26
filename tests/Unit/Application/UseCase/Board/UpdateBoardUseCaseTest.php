@@ -13,6 +13,7 @@ use App\Domain\Repository\BoardUserRepository;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -134,6 +135,36 @@ final class UpdateBoardUseCaseTest extends TestCase
         }
     }
 
+    #[TestWith([BoardRole::MEMBER])]
+    #[TestWith([BoardRole::VIEWER])]
+    public function testItThrowsExceptionIfRequesterRoleCannotEditBoard(BoardRole $role): void
+    {
+        $board_id = uuid_create(UUID_TYPE_RANDOM);
+        $requester_id = uuid_create(UUID_TYPE_RANDOM);
+        $now = new DateTimeImmutable();
+
+        $this->board_repository_mock
+            ->expects($this->once())
+            ->method('findById')
+            ->with($board_id)
+            ->willReturn(new Board($board_id, 'Original Name', null, $now, $now));
+
+        $this->board_user_repository_mock
+            ->expects($this->once())
+            ->method('findByBoardAndUser')
+            ->with($board_id, $requester_id)
+            ->willReturn(new BoardUser(uuid_create(UUID_TYPE_RANDOM), $board_id, $requester_id, $role, $now, $now));
+
+        $this->board_repository_mock
+            ->expects($this->never())
+            ->method('save');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs('Requester does not have permission to update this board.');
+
+        $this->use_case->execute($board_id, $requester_id, 'New Name Valid', null);
+    }
+
     public function testItDoesNotSaveIfThereAreNoChanges(): void
     {
         $board_id = uuid_create(UUID_TYPE_RANDOM);
@@ -157,7 +188,7 @@ final class UpdateBoardUseCaseTest extends TestCase
             id: uuid_create(UUID_TYPE_RANDOM),
             board_id: $board_id,
             user_id: $requester_id,
-            role: BoardRole::MEMBER,
+            role: BoardRole::ADMIN,
             created_at: new DateTimeImmutable(),
             updated_at: new DateTimeImmutable()
         );
@@ -201,7 +232,7 @@ final class UpdateBoardUseCaseTest extends TestCase
             id: uuid_create(UUID_TYPE_RANDOM),
             board_id: $board_id,
             user_id: $requester_id,
-            role: BoardRole::MEMBER,
+            role: BoardRole::ADMIN,
             created_at: new DateTimeImmutable(),
             updated_at: new DateTimeImmutable()
         );
@@ -247,7 +278,7 @@ final class UpdateBoardUseCaseTest extends TestCase
             id: uuid_create(UUID_TYPE_RANDOM),
             board_id: $board_id,
             user_id: $requester_id,
-            role: BoardRole::MEMBER,
+            role: BoardRole::ADMIN,
             created_at: new DateTimeImmutable(),
             updated_at: new DateTimeImmutable()
         );
@@ -294,7 +325,7 @@ final class UpdateBoardUseCaseTest extends TestCase
             id: uuid_create(UUID_TYPE_RANDOM),
             board_id: $board_id,
             user_id: $requester_id,
-            role: BoardRole::MEMBER,
+            role: BoardRole::ADMIN,
             created_at: new DateTimeImmutable(),
             updated_at: new DateTimeImmutable()
         );

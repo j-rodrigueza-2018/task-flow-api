@@ -21,7 +21,7 @@ final class UpdateBoardController
     #[OA\Patch(
         path: '/api/private/boards/{id}',
         summary: 'Update an existing board.',
-        description: 'Updates the name and/or description of a specific board. The requester must be a member of the board.',
+        description: 'Updates the name and/or description of a specific board. Requires ADMIN or OWNER privileges.',
         tags: ['Boards'],
         security: [['bearerAuth' => []]]
     )]

@@ -32,7 +32,7 @@ final class UpdateBoardUseCase
         }
 
         $board_user = $this->board_user_repository->findByBoardAndUser($board_id, $requester_id);
-        if (!$board_user) {
+        if (!$board_user || !$board_user->getRole()->canEditBoard()) {
             throw new InvalidArgumentException('Requester does not have permission to update this board.');
         }
 

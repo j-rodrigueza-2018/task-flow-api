@@ -174,6 +174,35 @@ final class AddUserToTaskUseCaseTest extends TestCase
         }
     }
 
+    public function testItThrowsExceptionIfRequesterIsViewer(): void
+    {
+        $task_id = uuid_create(UUID_TYPE_RANDOM);
+        $board_id = uuid_create(UUID_TYPE_RANDOM);
+        $requester_id = uuid_create(UUID_TYPE_RANDOM);
+        $now = new DateTimeImmutable();
+
+        $this->task_repository_mock
+            ->expects($this->once())
+            ->method('findById')
+            ->with($task_id)
+            ->willReturn(new Task($task_id, 'Test Task', null, Task::STATUS_PENDING, $board_id, $now, $now));
+
+        $this->board_user_repository_mock
+            ->expects($this->once())
+            ->method('findByBoardAndUser')
+            ->with($board_id, $requester_id)
+            ->willReturn(new BoardUser(uuid_create(UUID_TYPE_RANDOM), $board_id, $requester_id, BoardRole::VIEWER, $now, $now));
+
+        $this->task_user_repository_mock
+            ->expects($this->never())
+            ->method('save');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs('You do not have permission to assign users to this task.');
+
+        $this->use_case->execute($task_id, uuid_create(UUID_TYPE_RANDOM), $requester_id);
+    }
+
     public function testItThrowsExceptionIfUserDoesNotBelongToBoard(): void
     {
         $task_id = uuid_create(UUID_TYPE_RANDOM);
