@@ -36,7 +36,7 @@ interface TaskRepository
     public function findById(string $id): ?Task;
 
     /**
-     * Finds all the user's tasks in the repository.
+     * Finds all the user's tasks in the repository, except those in deleted boards.
      *
      * @param string $user_id The ID of the user whose tasks to find.
      *

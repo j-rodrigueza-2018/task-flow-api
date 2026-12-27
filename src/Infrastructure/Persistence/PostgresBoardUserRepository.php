@@ -51,7 +51,16 @@ final class PostgresBoardUserRepository implements BoardUserRepository
     #[Override]
     public function findByBoardAndUser(string $board_id, string $user_id): ?BoardUser
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM board_users WHERE board_id = :board_id AND user_id = :user_id');
+        $stmt = $this->pdo->prepare(<<<EOH
+            SELECT
+                BU.*
+            FROM board_users BU
+            JOIN boards B ON B.id = BU.board_id
+            WHERE
+                BU.board_id = :board_id
+                AND BU.user_id = :user_id
+                AND B.deleted_at IS NULL
+        EOH);
 
         $stmt->execute([
             'board_id' => $board_id,
@@ -76,7 +85,17 @@ final class PostgresBoardUserRepository implements BoardUserRepository
     #[Override]
     public function findByBoardId(string $board_id): array
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM board_users WHERE board_id = :board_id ORDER BY created_at ASC');
+        $stmt = $this->pdo->prepare(<<<EOH
+            SELECT
+                BU.*
+            FROM board_users BU
+            JOIN boards B ON B.id = BU.board_id
+            WHERE
+                BU.board_id = :board_id
+                AND B.deleted_at IS NULL
+            ORDER BY BU.created_at ASC
+        EOH);
+
         $stmt->execute(['board_id' => $board_id]);
 
         $board_users = [];

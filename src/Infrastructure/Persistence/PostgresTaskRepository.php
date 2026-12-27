@@ -76,9 +76,11 @@ final class PostgresTaskRepository implements TaskRepository
                 T.*
             FROM tasks T
             JOIN task_users TU ON T.id = TU.task_id
+            JOIN boards B ON B.id = T.board_id
             WHERE
                 TU.user_id = :user_id
                 AND T.deleted_at IS NULL
+                AND B.deleted_at IS NULL
             ORDER BY T.created_at DESC
         EOH);
 

@@ -29,6 +29,7 @@ interface BoardUserRepository
 
     /**
      * Finds the relationship between a user with a board by board's ID and user's ID.
+     * Deleted boards are treated as if they had no members.
      * 
      * @param string $board_id The ID of the board.
      * @param string $user_id The ID of the user.
@@ -39,6 +40,7 @@ interface BoardUserRepository
 
     /**
      * Finds all users associated with a specific board.
+     * Deleted boards are treated as if they had no members.
      * 
      * @param string $board_id The ID of the board.
      * 

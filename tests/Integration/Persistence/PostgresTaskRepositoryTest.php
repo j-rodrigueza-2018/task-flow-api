@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Persistence;
 
+use App\Infrastructure\Persistence\PostgresBoardRepository;
 use App\Infrastructure\Persistence\PostgresTaskRepository;
 use Override;
 use Tests\Integration\IntegrationTestCase;
@@ -32,6 +33,19 @@ final class PostgresTaskRepositoryTest extends IntegrationTestCase
 
         $this->assertCount(1, $tasks);
         $this->assertSame($assigned_task->getId(), $tasks[0]->getId());
+    }
+
+    public function testItDoesNotFindUserTasksInDeletedBoards(): void
+    {
+        $user = $this->createUser();
+        $board = $this->createBoard();
+        $this->addMember($board, $user);
+        $this->assignTask($this->createTask($board), $user);
+
+        $board->delete();
+        new PostgresBoardRepository($this->pdo)->delete($board);
+
+        $this->assertSame([], $this->repository->findByUserId($user->getId()));
     }
 
     public function testItDoesNotFindDeletedTasks(): void
