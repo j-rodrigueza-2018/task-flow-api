@@ -89,7 +89,14 @@ docker-compose exec php php bin/migrate.php
 The project maintains 100% code coverage. To run the test suite inside the container:
 
 ```bash
-docker-compose exec php ./vendor/bin/phpunit tests/
+docker-compose exec php ./vendor/bin/phpunit
+```
+
+Integration tests run against a separate `task_flow_test` database, which is dropped and recreated on every run. The development database is never touched. To run a single suite:
+
+```bash
+docker-compose exec php ./vendor/bin/phpunit --testsuite Unit
+docker-compose exec php ./vendor/bin/phpunit --testsuite Integration
 ```
 
 ## 📖 API Documentation
