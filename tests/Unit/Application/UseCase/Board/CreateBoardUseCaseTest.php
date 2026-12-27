@@ -20,7 +20,6 @@ final class CreateBoardUseCaseTest extends TestCase
 {
     private BoardRepository&MockObject $board_repository_mock;
     private BoardUserRepository&MockObject $board_user_repository_mock;
-    private PDO&MockObject $pdo_mock;
     private CreateBoardUseCase $use_case;
 
     #[Override]
@@ -28,11 +27,10 @@ final class CreateBoardUseCaseTest extends TestCase
     {
         $this->board_repository_mock = $this->createMock(BoardRepository::class);
         $this->board_user_repository_mock = $this->createMock(BoardUserRepository::class);
-        $this->pdo_mock = $this->createMock(PDO::class);
         $this->use_case = new CreateBoardUseCase(
             board_repository: $this->board_repository_mock,
             board_user_repository: $this->board_user_repository_mock,
-            pdo: $this->pdo_mock
+            pdo: $this->createStub(PDO::class)
         );
     }
 
