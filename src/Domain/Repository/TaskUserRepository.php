@@ -28,6 +28,16 @@ interface TaskUserRepository
     public function delete(string $task_id, string $user_id): void;
 
     /**
+     * Deletes all the assignments of a user to the tasks of a board.
+     * 
+     * @param string $board_id The ID of the board.
+     * @param string $user_id The ID of the user.
+     * 
+     * @return void
+     */
+    public function deleteByBoardAndUser(string $board_id, string $user_id): void;
+
+    /**
      * Finds the relationship between a user with a task by task's ID and user's ID.
      * 
      * @param string $task_id The ID of the task.

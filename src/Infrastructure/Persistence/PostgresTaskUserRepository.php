@@ -45,6 +45,24 @@ final class PostgresTaskUserRepository implements TaskUserRepository
     }
 
     #[Override]
+    public function deleteByBoardAndUser(string $board_id, string $user_id): void
+    {
+        $stmt = $this->pdo->prepare(<<<EOH
+            DELETE FROM task_users TU
+            USING tasks T
+            WHERE
+                TU.task_id = T.id
+                AND T.board_id = :board_id
+                AND TU.user_id = :user_id
+        EOH);
+
+        $stmt->execute([
+            'board_id' => $board_id,
+            'user_id' => $user_id
+        ]);
+    }
+
+    #[Override]
     public function findByTaskAndUser(string $task_id, string $user_id): ?TaskUser
     {
         $stmt = $this->pdo->prepare('SELECT * FROM task_users WHERE task_id = :task_id AND user_id = :user_id');

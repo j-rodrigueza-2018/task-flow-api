@@ -8,12 +8,15 @@ use App\Application\UseCase\Board\DeleteUserFromBoardUseCase;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
 use App\Domain\Repository\BoardUserRepository;
+use App\Domain\Repository\TaskUserRepository;
 use DateTimeImmutable;
 use DomainException;
 use InvalidArgumentException;
 use Override;
+use PDO;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class DeleteUserFromBoardUseCaseTest extends TestCase
 {
@@ -24,7 +27,11 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
     protected function setUp(): void
     {
         $this->board_user_repository_mock = $this->createMock(BoardUserRepository::class);
-        $this->use_case = new DeleteUserFromBoardUseCase($this->board_user_repository_mock);
+        $this->use_case = new DeleteUserFromBoardUseCase(
+            $this->board_user_repository_mock,
+            $this->createStub(TaskUserRepository::class),
+            $this->createStub(PDO::class)
+        );
     }
 
     public function testItThrowsExceptionIfBoardIdIsEmpty(): void
@@ -316,6 +323,37 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
             ->with($board_id, $user_id);
 
         $this->use_case->execute($board_id, $user_id, $requester_id);
+    }
+
+    public function testItRollsBackIfTheAssignmentsCannotBeDeleted(): void
+    {
+        $board_id = uuid_create(UUID_TYPE_RANDOM);
+        $user_id = uuid_create(UUID_TYPE_RANDOM);
+        $now = new DateTimeImmutable();
+
+        $this->board_user_repository_mock
+            ->expects($this->once())
+            ->method('findByBoardAndUser')
+            ->with($board_id, $user_id)
+            ->willReturn(new BoardUser(uuid_create(UUID_TYPE_RANDOM), $board_id, $user_id, BoardRole::MEMBER, $now, $now));
+
+        $this->board_user_repository_mock
+            ->expects($this->never())
+            ->method('delete');
+
+        $task_user_repository = $this->createStub(TaskUserRepository::class);
+        $task_user_repository->method('deleteByBoardAndUser')->willThrowException(new RuntimeException('Database error.'));
+
+        $pdo = $this->createMock(PDO::class);
+        $pdo->expects($this->once())->method('beginTransaction');
+        $pdo->expects($this->once())->method('rollBack');
+        $pdo->expects($this->never())->method('commit');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIs('Database error.');
+
+        new DeleteUserFromBoardUseCase($this->board_user_repository_mock, $task_user_repository, $pdo)
+            ->execute($board_id, $user_id, $user_id);
     }
 
     public function testItDeletesUserWhenUserIsRemovingThemselves(): void

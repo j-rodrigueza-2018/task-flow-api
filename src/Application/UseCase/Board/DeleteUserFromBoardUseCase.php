@@ -6,13 +6,18 @@ namespace App\Application\UseCase\Board;
 
 use App\Domain\Enum\BoardRole;
 use App\Domain\Repository\BoardUserRepository;
+use App\Domain\Repository\TaskUserRepository;
 use DomainException;
 use InvalidArgumentException;
+use PDO;
+use Throwable;
 
 final class DeleteUserFromBoardUseCase
 {
     public function __construct(
-        private readonly BoardUserRepository $board_user_repository
+        private readonly BoardUserRepository $board_user_repository,
+        private readonly TaskUserRepository $task_user_repository,
+        private readonly PDO $pdo
     ) {}
 
     public function execute(string $board_id, string $user_id, string $requester_id): void
@@ -57,6 +62,14 @@ final class DeleteUserFromBoardUseCase
             }
         }
 
-        $this->board_user_repository->delete($board_id, $user_id);
+        $this->pdo->beginTransaction();
+        try {
+            $this->task_user_repository->deleteByBoardAndUser($board_id, $user_id);
+            $this->board_user_repository->delete($board_id, $user_id);
+            $this->pdo->commit();
+        } catch (Throwable $exception) {
+            $this->pdo->rollBack();
+            throw $exception;
+        }
     }
 }
