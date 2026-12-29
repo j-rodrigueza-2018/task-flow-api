@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Repository;
 
 use App\Domain\Entity\User;
+use DomainException;
 
 interface UserRepository
 {
@@ -14,6 +15,8 @@ interface UserRepository
      * @param User $user The user to save.
      *
      * @return void
+     *
+     * @throws DomainException If another user already has the same email.
      */
     public function save(User $user): void;
 

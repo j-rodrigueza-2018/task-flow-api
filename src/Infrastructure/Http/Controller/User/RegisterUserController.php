@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\User;
 
 use App\Application\UseCase\User\RegisterUserUseCase;
+use DomainException;
 use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
-use RuntimeException;
 
 final class RegisterUserController
 {
@@ -93,7 +93,7 @@ final class RegisterUserController
             return $response
                 ->withHeader('Content-Type', 'application/json')
                 ->withStatus(400);
-        } catch (RuntimeException $exception) {
+        } catch (DomainException $exception) {
             $response->getBody()->write(json_encode([
                 'status' => 'error',
                 'message' => $exception->getMessage()

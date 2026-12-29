@@ -7,6 +7,7 @@ namespace Tests\Unit\Application\UseCase\User;
 use App\Application\UseCase\User\RegisterUserUseCase;
 use App\Domain\Entity\User;
 use App\Domain\Repository\UserRepository;
+use DomainException;
 use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -59,8 +60,8 @@ final class RegisterUserUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('nickname', 'test@example.com', 'password123');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected DomainException was not thrown.');
+        } catch (DomainException $exception) {
             $this->assertEquals('A user with this email already exists.', $exception->getMessage());
         }
     }

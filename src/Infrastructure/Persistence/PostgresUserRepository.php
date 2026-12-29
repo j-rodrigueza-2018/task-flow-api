@@ -7,11 +7,20 @@ namespace App\Infrastructure\Persistence;
 use App\Domain\Entity\User;
 use App\Domain\Repository\UserRepository;
 use DateTimeImmutable;
+use DomainException;
 use Override;
 use PDO;
+use PDOException;
 
 final class PostgresUserRepository implements UserRepository
 {
+    /**
+     * PostgreSQL error code for a repeated value in a UNIQUE column.
+     *
+     * @see https://www.postgresql.org/docs/current/errcodes-appendix.html
+     */
+    private const UNIQUE_VIOLATION = '23505';
+
     public function __construct(
         private readonly PDO $pdo
     ) {}
@@ -29,14 +38,22 @@ final class PostgresUserRepository implements UserRepository
                 updated_at = EXCLUDED.updated_at
         ');
 
-        $stmt->execute([
-            ':id' => $user->getId(),
-            ':nickname' => $user->getNickname(),
-            ':email' => $user->getEmail(),
-            ':password_hash' => $user->getPasswordHash(),
-            ':created_at' => $user->getCreatedAt()->format('Y-m-d H:i:s'),
-            ':updated_at' => $user->getUpdatedAt()->format('Y-m-d H:i:s'),
-        ]);
+        try {
+            $stmt->execute([
+                ':id' => $user->getId(),
+                ':nickname' => $user->getNickname(),
+                ':email' => $user->getEmail(),
+                ':password_hash' => $user->getPasswordHash(),
+                ':created_at' => $user->getCreatedAt()->format('Y-m-d H:i:s'),
+                ':updated_at' => $user->getUpdatedAt()->format('Y-m-d H:i:s'),
+            ]);
+        } catch (PDOException $exception) {
+            if ($exception->getCode() === self::UNIQUE_VIOLATION) {
+                throw new DomainException('A user with this email already exists.', previous: $exception);
+            }
+
+            throw $exception;
+        }
     }
 
     #[Override]

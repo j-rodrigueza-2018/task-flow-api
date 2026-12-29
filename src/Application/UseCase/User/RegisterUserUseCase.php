@@ -6,6 +6,7 @@ namespace App\Application\UseCase\User;
 
 use App\Domain\Entity\User;
 use App\Domain\Repository\UserRepository;
+use DomainException;
 use InvalidArgumentException;
 
 final class RegisterUserUseCase
@@ -22,7 +23,7 @@ final class RegisterUserUseCase
 
         $existing_user = $this->userRepository->findByEmail($email);
         if ($existing_user !== null) {
-            throw new InvalidArgumentException('A user with this email already exists.');
+            throw new DomainException('A user with this email already exists.');
         }
 
         $password_hash = password_hash($password, PASSWORD_BCRYPT);
