@@ -31,8 +31,8 @@ final class AuthMiddleware implements MiddlewareInterface
         try {
             $decoded_token = JWT::decode($token, new Key($this->jwt_secret, 'HS256'));
             $request = $request->withAttribute('jwt_payload', $decoded_token);
-        } catch (\Exception $e) {
-            return $this->unauthorizedResponse('Invalid or expired token: ' . $e->getMessage());
+        } catch (\Exception) {
+            return $this->unauthorizedResponse('Invalid or expired token.');
         }
 
         return $request_handler->handle($request);
