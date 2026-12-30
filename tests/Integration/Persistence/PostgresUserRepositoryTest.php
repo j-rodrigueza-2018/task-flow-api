@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Integration\Persistence;
 
 use App\Domain\Entity\User;
+use App\Domain\Exception\ConflictException;
 use App\Infrastructure\Persistence\PostgresUserRepository;
 use DateTimeImmutable;
-use DomainException;
 use Tests\Integration\IntegrationTestCase;
 
 final class PostgresUserRepositoryTest extends IntegrationTestCase
@@ -17,7 +17,7 @@ final class PostgresUserRepositoryTest extends IntegrationTestCase
         $existing_user = $this->createUser();
         $now = new DateTimeImmutable();
 
-        $this->expectException(DomainException::class);
+        $this->expectException(ConflictException::class);
         $this->expectExceptionMessageIs('A user with this email already exists.');
 
         new PostgresUserRepository($this->pdo)->save(

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Entity;
 
+use App\Domain\Exception\ValidationException;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use OpenApi\Attributes as OA;
 
 #[OA\Schema(
@@ -63,15 +63,15 @@ final class User
         private DateTimeImmutable $updated_at
     ) {
         if (trim($nickname) === '') {
-            throw new InvalidArgumentException('The nickname cannot be empty.');
+            throw new ValidationException('The nickname cannot be empty.');
         }
 
         if (mb_strlen($nickname) < 4 || mb_strlen($nickname) > 20) {
-            throw new InvalidArgumentException('The nickname must be between 4 and 20 characters long.');
+            throw new ValidationException('The nickname must be between 4 and 20 characters long.');
         }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException('The email is not valid.');
+            throw new ValidationException('The email is not valid.');
         }
     }
 

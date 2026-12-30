@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\UseCase\User;
 
+use App\Domain\Exception\InvalidCredentialsException;
 use App\Domain\Repository\UserRepository;
 use Firebase\JWT\JWT;
 
@@ -18,7 +19,7 @@ final class LoginUserUseCase
         $user = $this->user_repository->findByEmail($email);
 
         if ($user === null || !password_verify($password, $user->getPasswordHash())) {
-            throw new \InvalidArgumentException('Invalid email or password.');
+            throw new InvalidCredentialsException('Invalid email or password.');
         }
 
         $issued_at = time();

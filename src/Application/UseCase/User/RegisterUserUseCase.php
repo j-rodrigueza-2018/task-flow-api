@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Application\UseCase\User;
 
 use App\Domain\Entity\User;
+use App\Domain\Exception\ConflictException;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\UserRepository;
-use DomainException;
-use InvalidArgumentException;
 
 final class RegisterUserUseCase
 {
@@ -18,12 +18,12 @@ final class RegisterUserUseCase
     public function execute(string $nickname, string $email, string $password): void
     {
         if (mb_strlen($password) < 8) {
-            throw new InvalidArgumentException('The password must be at least 8 characters long.');
+            throw new ValidationException('The password must be at least 8 characters long.');
         }
 
         $existing_user = $this->userRepository->findByEmail($email);
         if ($existing_user !== null) {
-            throw new DomainException('A user with this email already exists.');
+            throw new ConflictException('A user with this email already exists.');
         }
 
         $password_hash = password_hash($password, PASSWORD_BCRYPT);

@@ -6,9 +6,9 @@ namespace Tests\Unit\Application\UseCase\User;
 
 use App\Application\UseCase\User\RegisterUserUseCase;
 use App\Domain\Entity\User;
+use App\Domain\Exception\ConflictException;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\UserRepository;
-use DomainException;
-use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -35,8 +35,8 @@ final class RegisterUserUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('nickname', 'test@example.com', 'peña123');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The password must be at least 8 characters long.', $exception->getMessage());
         }
     }
@@ -60,8 +60,8 @@ final class RegisterUserUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('nickname', 'test@example.com', 'password123');
-            $this->fail('Expected DomainException was not thrown.');
-        } catch (DomainException $exception) {
+            $this->fail('Expected ConflictException was not thrown.');
+        } catch (ConflictException $exception) {
             $this->assertEquals('A user with this email already exists.', $exception->getMessage());
         }
     }

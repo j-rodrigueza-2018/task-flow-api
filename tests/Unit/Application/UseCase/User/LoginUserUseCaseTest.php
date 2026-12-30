@@ -6,9 +6,9 @@ namespace Tests\Unit\Application\UseCase\User;
 
 use App\Application\UseCase\User\LoginUserUseCase;
 use App\Domain\Entity\User;
+use App\Domain\Exception\InvalidCredentialsException;
 use App\Domain\Repository\UserRepository;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,8 +38,8 @@ final class LoginUserUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('test@example.com', 'password123');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected InvalidCredentialsException was not thrown.');
+        } catch (InvalidCredentialsException $exception) {
             $this->assertEquals('Invalid email or password.', $exception->getMessage());
         }
     }
@@ -63,8 +63,8 @@ final class LoginUserUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('test@example.com', 'wrong_password');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected InvalidCredentialsException was not thrown.');
+        } catch (InvalidCredentialsException $exception) {
             $this->assertEquals('Invalid email or password.', $exception->getMessage());
         }
     }

@@ -10,7 +10,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
-use Slim\Psr7\Response as SlimResponse;
+use Slim\Exception\HttpUnauthorizedException;
 
 final class AuthMiddleware implements MiddlewareInterface
 {
@@ -23,7 +23,7 @@ final class AuthMiddleware implements MiddlewareInterface
         $auth_header = $request->getHeaderLine('Authorization');
 
         if (!$auth_header || !preg_match('/Bearer\s+(.*)$/i', $auth_header, $matches)) {
-            return $this->unauthorizedResponse('Token missing or malformed.');
+            throw new HttpUnauthorizedException($request, 'Token missing or malformed.');
         }
 
         $token = $matches[1];
@@ -32,16 +32,9 @@ final class AuthMiddleware implements MiddlewareInterface
             $decoded_token = JWT::decode($token, new Key($this->jwt_secret, 'HS256'));
             $request = $request->withAttribute('jwt_payload', $decoded_token);
         } catch (\Exception) {
-            return $this->unauthorizedResponse('Invalid or expired token.');
+            throw new HttpUnauthorizedException($request, 'Invalid or expired token.');
         }
 
         return $request_handler->handle($request);
-    }
-
-    private function unauthorizedResponse(string $message): Response
-    {
-        $response = new SlimResponse();
-        $response->getBody()->write(json_encode(['error' => $message]));
-        return $response->withHeader('Content-Type', 'application/json')->withStatus(401);
     }
 }

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\User;
 
 use App\Application\UseCase\User\RegisterUserUseCase;
-use DomainException;
-use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -72,36 +70,16 @@ final class RegisterUserController
         $email = $request_data['email'] ?? '';
         $password = $request_data['password'] ?? '';
 
-        try {
-            $this->use_case->execute($nickname, $email, $password);
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'success',
-                    'message' => 'User registered successfully.'
-                ])
-            );
+        $this->use_case->execute($nickname, $email, $password);
+        $response->getBody()->write(
+            json_encode([
+                'status' => 'success',
+                'message' => 'User registered successfully.'
+            ])
+        );
 
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(201);
-        } catch (InvalidArgumentException $exception) {
-            $response->getBody()->write(json_encode([
-                'status' => 'error',
-                'message' => $exception->getMessage()
-            ]));
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(400);
-        } catch (DomainException $exception) {
-            $response->getBody()->write(json_encode([
-                'status' => 'error',
-                'message' => $exception->getMessage()
-            ]));
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(409);
-        }
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withStatus(201);
     }
 }

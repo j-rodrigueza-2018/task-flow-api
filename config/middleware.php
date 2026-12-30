@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Infrastructure\Http\JsonErrorHandler;
 use App\Infrastructure\Http\Middleware\CorsMiddleware;
 use Slim\App;
 
@@ -11,7 +12,13 @@ return function (App $app): void {
     $app->addRoutingMiddleware();
 
     // Error details are always logged, but only shown to the client in debug mode
-    $app->addErrorMiddleware(getenv('APP_DEBUG') === 'true', true, true);
+    $app->addErrorMiddleware(getenv('APP_DEBUG') === 'true', true, true)
+        ->setDefaultErrorHandler(
+            new JsonErrorHandler(
+                $app->getCallableResolver(),
+                $app->getResponseFactory()
+            )
+        );
 
     $app->add(CorsMiddleware::class);
 };

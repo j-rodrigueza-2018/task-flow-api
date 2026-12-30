@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Domain\Entity\User;
+use App\Domain\Exception\ConflictException;
 use App\Domain\Repository\UserRepository;
 use DateTimeImmutable;
-use DomainException;
 use Override;
 use PDO;
 use PDOException;
@@ -49,7 +49,7 @@ final class PostgresUserRepository implements UserRepository
             ]);
         } catch (PDOException $exception) {
             if ($exception->getCode() === self::UNIQUE_VIOLATION) {
-                throw new DomainException('A user with this email already exists.', previous: $exception);
+                throw new ConflictException('A user with this email already exists.', previous: $exception);
             }
 
             throw $exception;
