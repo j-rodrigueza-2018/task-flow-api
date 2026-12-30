@@ -8,11 +8,13 @@ use App\Application\UseCase\Board\AddUserToBoardUseCase;
 use App\Domain\Entity\Board;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ConflictException;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use DateTimeImmutable;
-use DomainException;
-use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -48,8 +50,8 @@ final class AddUserToBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('', uuid_create(UUID_TYPE_RANDOM), BoardRole::MEMBER, uuid_create(UUID_TYPE_RANDOM));
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The board_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -66,8 +68,8 @@ final class AddUserToBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute(uuid_create(UUID_TYPE_RANDOM), '', BoardRole::MEMBER, uuid_create(UUID_TYPE_RANDOM));
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The user_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -84,8 +86,8 @@ final class AddUserToBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute(uuid_create(UUID_TYPE_RANDOM), uuid_create(UUID_TYPE_RANDOM), BoardRole::MEMBER, '');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The requester_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -107,8 +109,8 @@ final class AddUserToBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, uuid_create(UUID_TYPE_RANDOM), BoardRole::MEMBER, $requester_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected NotFoundException was not thrown.');
+        } catch (NotFoundException $exception) {
             $this->assertEquals('Board not found.', $exception->getMessage());
         }
     }
@@ -140,8 +142,8 @@ final class AddUserToBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, uuid_create(UUID_TYPE_RANDOM), BoardRole::MEMBER, $requester_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('Requester does not belong to this board.', $exception->getMessage());
         }
     }
@@ -182,8 +184,8 @@ final class AddUserToBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, uuid_create(UUID_TYPE_RANDOM), BoardRole::MEMBER, $requester_id);
-            $this->fail('Expected DomainException was not thrown.');
-        } catch (DomainException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('Requester does not have permission to add users to this board.', $exception->getMessage());
         }
     }
@@ -220,7 +222,7 @@ final class AddUserToBoardUseCaseTest extends TestCase
             ->expects($this->never())
             ->method('save');
 
-        $this->expectException(DomainException::class);
+        $this->expectException(ForbiddenException::class);
         $this->expectExceptionMessageIs('Requester does not have permission to assign this role.');
 
         $this->use_case->execute($board_id, uuid_create(UUID_TYPE_RANDOM), $assigned_role, $requester_id);
@@ -277,8 +279,8 @@ final class AddUserToBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $user_id, BoardRole::MEMBER, $requester_id);
-            $this->fail('Expected DomainException was not thrown.');
-        } catch (DomainException $exception) {
+            $this->fail('Expected ConflictException was not thrown.');
+        } catch (ConflictException $exception) {
             $this->assertEquals('The user is already a member of this board.', $exception->getMessage());
         }
     }

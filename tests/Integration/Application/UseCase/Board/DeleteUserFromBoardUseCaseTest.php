@@ -6,6 +6,7 @@ namespace Tests\Integration\Application\UseCase\Board;
 
 use App\Application\UseCase\Board\DeleteUserFromBoardUseCase;
 use App\Domain\Enum\BoardRole;
+use App\Infrastructure\Persistence\PostgresBoardRepository;
 use App\Infrastructure\Persistence\PostgresBoardUserRepository;
 use App\Infrastructure\Persistence\PostgresTaskUserRepository;
 use Tests\Integration\IntegrationTestCase;
@@ -32,7 +33,12 @@ final class DeleteUserFromBoardUseCaseTest extends IntegrationTestCase
         $board_user_repository = new PostgresBoardUserRepository($this->pdo);
         $task_user_repository = new PostgresTaskUserRepository($this->pdo);
 
-        new DeleteUserFromBoardUseCase($board_user_repository, $task_user_repository, $this->pdo)
+        new DeleteUserFromBoardUseCase(
+            new PostgresBoardRepository($this->pdo),
+            $board_user_repository,
+            $task_user_repository,
+            $this->pdo
+        )
             ->execute($board->getId(), $member->getId(), $owner->getId());
 
         $this->assertNull($board_user_repository->findByBoardAndUser($board->getId(), $member->getId()));

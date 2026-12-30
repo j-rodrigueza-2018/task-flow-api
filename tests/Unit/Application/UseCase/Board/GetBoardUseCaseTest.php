@@ -8,10 +8,11 @@ use App\Application\UseCase\Board\GetBoardUseCase;
 use App\Domain\Entity\Board;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -51,8 +52,8 @@ final class GetBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $user_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected NotFoundException was not thrown.');
+        } catch (NotFoundException $exception) {
             $this->assertEquals('Board not found.', $exception->getMessage());
         }
     }
@@ -84,8 +85,8 @@ final class GetBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $user_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('User does not have permission to access this board.', $exception->getMessage());
         }
     }

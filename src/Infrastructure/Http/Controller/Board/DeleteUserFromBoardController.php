@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\DeleteUserFromBoardUseCase;
-use DomainException;
-use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
-use Throwable;
 
 final class DeleteUserFromBoardController
 {
@@ -61,11 +58,21 @@ final class DeleteUserFromBoardController
     )]
     #[OA\Response(
         response: 404,
-        description: 'Board, user, or membership not found.',
+        description: 'Board or membership not found.',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
                 new OA\Property(property: 'message', type: 'string', example: 'The user is not a member of this board.')
+            ]
+        )
+    )]
+    #[OA\Response(
+        response: 409,
+        description: 'The owner cannot leave the board.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'An owner cannot leave the board. You must delete it instead.')
             ]
         )
     )]
@@ -75,64 +82,29 @@ final class DeleteUserFromBoardController
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
-                new OA\Property(property: 'message', type: 'string', example: 'An unexpected error occurred while deleting the user from the board.')
+                new OA\Property(property: 'message', type: 'string', example: 'Internal server error.')
             ]
         )
     )]
     public function __invoke(Request $request, Response $response, array $args): Response
     {
-        try {
-            $jwt_payload = $request->getAttribute('jwt_payload');
+        $jwt_payload = $request->getAttribute('jwt_payload');
 
-            $this->use_case->execute(
-                board_id: strval($args['id'] ?? ''),
-                user_id: strval($args['user_id'] ?? ''),
-                requester_id: strval($jwt_payload->sub)
-            );
+        $this->use_case->execute(
+            board_id: strval($args['id'] ?? ''),
+            user_id: strval($args['user_id'] ?? ''),
+            requester_id: strval($jwt_payload->sub)
+        );
 
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'success',
-                    'message' => 'User deleted from the board successfully.'
-                ])
-            );
+        $response->getBody()->write(
+            json_encode([
+                'status' => 'success',
+                'message' => 'User deleted from the board successfully.'
+            ])
+        );
 
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(200);
-        } catch (InvalidArgumentException $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => $exception->getMessage()
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(404);
-        } catch (DomainException $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => $exception->getMessage()
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(403);
-        } catch (Throwable $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => 'An unexpected error occurred while deleting the user from the board.'
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(500);
-        }
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withStatus(200);
     }
 }

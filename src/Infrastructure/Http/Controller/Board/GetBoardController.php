@@ -6,11 +6,9 @@ namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\GetBoardUseCase;
 use App\Domain\Entity\Board;
-use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
-use Throwable;
 
 final class GetBoardController
 {
@@ -43,8 +41,18 @@ final class GetBoardController
         )
     )]
     #[OA\Response(
+        response: 403,
+        description: 'Permission denied.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'User does not have permission to access this board.')
+            ]
+        )
+    )]
+    #[OA\Response(
         response: 404,
-        description: 'Board not found or access denied.',
+        description: 'Board not found.',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
@@ -58,58 +66,34 @@ final class GetBoardController
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
-                new OA\Property(property: 'message', type: 'string', example: 'An error occurred while retrieving the board.')
+                new OA\Property(property: 'message', type: 'string', example: 'Internal server error.')
             ]
         )
     )]
     public function __invoke(Request $request, Response $response, array $args): Response
     {
-        try {
-            $jwt_payload = $request->getAttribute('jwt_payload');
+        $jwt_payload = $request->getAttribute('jwt_payload');
 
-            $board = $this->use_case->execute(
-                board_id: strval($args['id']),
-                user_id: strval($jwt_payload->sub)
-            );
+        $board = $this->use_case->execute(
+            board_id: strval($args['id']),
+            user_id: strval($jwt_payload->sub)
+        );
 
-            $payload = json_encode([
-                'status' => 'success',
-                'data' => [
-                    'id' => $board->getId(),
-                    'name' => $board->getName(),
-                    'description' => $board->getDescription(),
-                    'created_at' => $board->getCreatedAt()->format('Y-m-d H:i:s'),
-                    'updated_at' => $board->getUpdatedAt()->format('Y-m-d H:i:s')
-                ]
-            ]);
+        $payload = json_encode([
+            'status' => 'success',
+            'data' => [
+                'id' => $board->getId(),
+                'name' => $board->getName(),
+                'description' => $board->getDescription(),
+                'created_at' => $board->getCreatedAt()->format('Y-m-d H:i:s'),
+                'updated_at' => $board->getUpdatedAt()->format('Y-m-d H:i:s')
+            ]
+        ]);
 
-            $response->getBody()->write($payload);
+        $response->getBody()->write($payload);
 
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(200);
-        } catch (InvalidArgumentException $exception) {
-            $payload = json_encode([
-                'status' => 'error',
-                'message' => $exception->getMessage()
-            ]);
-
-            $response->getBody()->write($payload);
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(404);
-        } catch (Throwable $exception) {
-            $payload = json_encode([
-                'status' => 'error',
-                'message' => 'An error occurred while retrieving the board.'
-            ]);
-
-            $response->getBody()->write($payload);
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(500);
-        }
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withStatus(200);
     }
 }

@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Tests\Unit\Application\UseCase\Board;
 
 use App\Application\UseCase\Board\DeleteUserFromBoardUseCase;
+use App\Domain\Entity\Board;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ConflictException;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
+use App\Domain\Exception\ValidationException;
+use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use App\Domain\Repository\TaskUserRepository;
 use DateTimeImmutable;
-use DomainException;
-use InvalidArgumentException;
 use Override;
 use PDO;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -20,6 +24,7 @@ use RuntimeException;
 
 final class DeleteUserFromBoardUseCaseTest extends TestCase
 {
+    private BoardRepository $board_repository;
     private BoardUserRepository&MockObject $board_user_repository_mock;
     private DeleteUserFromBoardUseCase $use_case;
 
@@ -27,7 +32,11 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
     protected function setUp(): void
     {
         $this->board_user_repository_mock = $this->createMock(BoardUserRepository::class);
+        $board = new Board(uuid_create(UUID_TYPE_RANDOM), 'Test Board', null, new DateTimeImmutable(), new DateTimeImmutable());
+        $this->board_repository = $this->createConfiguredStub(BoardRepository::class, ['findById' => $board]);
+
         $this->use_case = new DeleteUserFromBoardUseCase(
+            $this->board_repository,
             $this->board_user_repository_mock,
             $this->createStub(TaskUserRepository::class),
             $this->createStub(PDO::class)
@@ -46,8 +55,8 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('', uuid_create(UUID_TYPE_RANDOM), uuid_create(UUID_TYPE_RANDOM));
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The board_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -64,8 +73,8 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute(uuid_create(UUID_TYPE_RANDOM), '', uuid_create(UUID_TYPE_RANDOM));
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The user_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -82,8 +91,8 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute(uuid_create(UUID_TYPE_RANDOM), uuid_create(UUID_TYPE_RANDOM), '');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The requester_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -106,8 +115,8 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $user_id, $requester_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected NotFoundException was not thrown.');
+        } catch (NotFoundException $exception) {
             $this->assertEquals('The user is not a member of this board.', $exception->getMessage());
         }
     }
@@ -139,9 +148,9 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $user_id, $requester_id);
-            $this->fail('Expected DomainException was not thrown.');
-        } catch (DomainException $exception) {
-            $this->assertEquals('An owner cannot leave the board. You must delete the board or transfer ownership.', $exception->getMessage());
+            $this->fail('Expected ConflictException was not thrown.');
+        } catch (ConflictException $exception) {
+            $this->assertEquals('An owner cannot leave the board. You must delete it instead.', $exception->getMessage());
         }
     }
 
@@ -177,8 +186,8 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $user_id, $requester_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('The requester is not a member of this board.', $exception->getMessage());
         }
     }
@@ -224,8 +233,8 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $user_id, $requester_id);
-            $this->fail('Expected DomainException was not thrown.');
-        } catch (DomainException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('Only owners and admins can remove other members from the board.', $exception->getMessage());
         }
     }
@@ -271,8 +280,8 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $user_id, $requester_id);
-            $this->fail('Expected DomainException was not thrown.');
-        } catch (DomainException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('An owner cannot be removed from the board.', $exception->getMessage());
         }
     }
@@ -296,7 +305,7 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
             ->expects($this->never())
             ->method('delete');
 
-        $this->expectException(DomainException::class);
+        $this->expectException(ForbiddenException::class);
         $this->expectExceptionMessageIs('Only owners can remove admins from the board.');
 
         $this->use_case->execute($board_id, $user_id, $requester_id);
@@ -352,7 +361,7 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageIs('Database error.');
 
-        new DeleteUserFromBoardUseCase($this->board_user_repository_mock, $task_user_repository, $pdo)
+        new DeleteUserFromBoardUseCase($this->board_repository, $this->board_user_repository_mock, $task_user_repository, $pdo)
             ->execute($board_id, $user_id, $user_id);
     }
 

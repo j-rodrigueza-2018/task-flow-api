@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Application\UseCase\Board;
 
 use App\Domain\Entity\Board;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
-use InvalidArgumentException;
 
 final class GetBoardUseCase
 {
@@ -20,12 +21,12 @@ final class GetBoardUseCase
     {
         $board = $this->board_repository->findById($board_id);
         if (!$board) {
-            throw new InvalidArgumentException('Board not found.');
+            throw new NotFoundException('Board not found.');
         }
 
         $board_user = $this->board_user_repository->findByBoardAndUser($board_id, $user_id);
         if (!$board_user) {
-            throw new InvalidArgumentException('User does not have permission to access this board.');
+            throw new ForbiddenException('User does not have permission to access this board.');
         }
 
         return $board;

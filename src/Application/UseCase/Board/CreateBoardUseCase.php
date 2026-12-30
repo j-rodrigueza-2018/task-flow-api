@@ -7,10 +7,10 @@ namespace App\Application\UseCase\Board;
 use App\Domain\Entity\Board;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use PDO;
 use Throwable;
 
@@ -25,7 +25,7 @@ final class CreateBoardUseCase
     public function execute(string $requester_id, string $name, ?string $description = null): Board
     {
         if (empty($requester_id)) {
-            throw new InvalidArgumentException('The requester_id cannot be empty.');
+            throw new ValidationException('The requester_id cannot be empty.');
         }
 
         $board = new Board(

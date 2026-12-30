@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Entity;
 
+use App\Domain\Exception\ConflictException;
+use App\Domain\Exception\ValidationException;
 use DateTimeImmutable;
-use DomainException;
-use InvalidArgumentException;
 use OpenApi\Attributes as OA;
 
 #[OA\Schema(
@@ -125,7 +125,7 @@ final class Board
     public function delete(): void
     {
         if ($this->isDeleted()) {
-            throw new DomainException('The board is already deleted.');
+            throw new ConflictException('The board is already deleted.');
         }
 
         $this->deleted_at = new DateTimeImmutable();
@@ -135,11 +135,11 @@ final class Board
     private function validateName(string $name): void
     {
         if (trim($name) === '') {
-            throw new InvalidArgumentException('The name cannot be empty.');
+            throw new ValidationException('The name cannot be empty.');
         }
 
         if (mb_strlen($name) < 10 || mb_strlen($name) > 255) {
-            throw new InvalidArgumentException('The name must be between 10 and 255 characters long.');
+            throw new ValidationException('The name must be between 10 and 255 characters long.');
         }
     }
 

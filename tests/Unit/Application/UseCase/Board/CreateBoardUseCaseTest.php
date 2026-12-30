@@ -8,9 +8,9 @@ use App\Application\UseCase\Board\CreateBoardUseCase;
 use App\Domain\Entity\Board;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
-use InvalidArgumentException;
 use Override;
 use PDO;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -46,8 +46,8 @@ final class CreateBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('', 'Test Board', 'This is a test board.');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The requester_id cannot be empty.', $exception->getMessage());
         }
     }

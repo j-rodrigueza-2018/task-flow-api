@@ -6,11 +6,9 @@ namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\CreateBoardUseCase;
 use App\Domain\Entity\Board;
-use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
-use Throwable;
 
 final class CreateBoardController
 {
@@ -69,59 +67,41 @@ final class CreateBoardController
     )]
     #[OA\Response(
         response: 500,
-        description: 'Internal server error.'
+        description: 'Internal server error.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'Internal server error.')
+            ]
+        )
     )]
     public function __invoke(Request $request, Response $response): Response
     {
-        try {
-            $jwt_payload = $request->getAttribute('jwt_payload');
-            $data = $request->getParsedBody();
+        $jwt_payload = $request->getAttribute('jwt_payload');
+        $data = $request->getParsedBody();
 
-            $board = $this->use_case->execute(
-                requester_id: strval($jwt_payload->sub),
-                name: strval($data['name'] ?? ''),
-                description: isset($data['description']) ? strval($data['description']) : null
-            );
+        $board = $this->use_case->execute(
+            requester_id: strval($jwt_payload->sub),
+            name: strval($data['name'] ?? ''),
+            description: isset($data['description']) ? strval($data['description']) : null
+        );
 
-            $payload = json_encode([
-                'status' => 'success',
-                'message' => 'Board created successfully.',
-                'data' => [
-                    'id' => $board->getId(),
-                    'name' => $board->getName(),
-                    'description' => $board->getDescription(),
-                    'created_at' => $board->getCreatedAt()->format('Y-m-d H:i:s'),
-                    'updated_at' => $board->getUpdatedAt()->format('Y-m-d H:i:s')
-                ]
-            ]);
+        $payload = json_encode([
+            'status' => 'success',
+            'message' => 'Board created successfully.',
+            'data' => [
+                'id' => $board->getId(),
+                'name' => $board->getName(),
+                'description' => $board->getDescription(),
+                'created_at' => $board->getCreatedAt()->format('Y-m-d H:i:s'),
+                'updated_at' => $board->getUpdatedAt()->format('Y-m-d H:i:s')
+            ]
+        ]);
 
-            $response->getBody()->write($payload);
+        $response->getBody()->write($payload);
 
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(201);
-        } catch (InvalidArgumentException $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => $exception->getMessage()
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(400);
-        } catch (Throwable $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => 'Internal server error.'
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(500);
-        }
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withStatus(201);
     }
 }

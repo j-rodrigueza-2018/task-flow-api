@@ -6,11 +6,13 @@ namespace App\Application\UseCase\Board;
 
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ConflictException;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use DateTimeImmutable;
-use DomainException;
-use InvalidArgumentException;
 
 final class AddUserToBoardUseCase
 {
@@ -22,38 +24,38 @@ final class AddUserToBoardUseCase
     public function execute(string $board_id, string $user_id, BoardRole $board_role, string $requester_id): BoardUser
     {
         if (empty($board_id)) {
-            throw new InvalidArgumentException('The board_id cannot be empty.');
+            throw new ValidationException('The board_id cannot be empty.');
         }
 
         if (empty($user_id)) {
-            throw new InvalidArgumentException('The user_id cannot be empty.');
+            throw new ValidationException('The user_id cannot be empty.');
         }
 
         if (empty($requester_id)) {
-            throw new InvalidArgumentException('The requester_id cannot be empty.');
+            throw new ValidationException('The requester_id cannot be empty.');
         }
         
         $board = $this->board_repository->findById($board_id);
         if (!$board) {
-            throw new InvalidArgumentException('Board not found.');
+            throw new NotFoundException('Board not found.');
         }
 
         $requester_user = $this->board_user_repository->findByBoardAndUser($board_id, $requester_id);
         if (!$requester_user) {
-            throw new InvalidArgumentException('Requester does not belong to this board.');
+            throw new ForbiddenException('Requester does not belong to this board.');
         }
 
         if (!in_array($requester_user->getRole(), [BoardRole::OWNER, BoardRole::ADMIN], true)) {
-            throw new DomainException('Requester does not have permission to add users to this board.');
+            throw new ForbiddenException('Requester does not have permission to add users to this board.');
         }
 
         if (!$requester_user->getRole()->canManageMember($board_role)) {
-            throw new DomainException('Requester does not have permission to assign this role.');
+            throw new ForbiddenException('Requester does not have permission to assign this role.');
         }
 
         $existing_member = $this->board_user_repository->findByBoardAndUser($board_id, $user_id);
         if ($existing_member) {
-            throw new DomainException('The user is already a member of this board.');
+            throw new ConflictException('The user is already a member of this board.');
         }
 
         $board_user = new BoardUser(

@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace App\Application\UseCase\Board;
 
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ConflictException;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
+use App\Domain\Exception\ValidationException;
+use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use App\Domain\Repository\TaskUserRepository;
-use DomainException;
-use InvalidArgumentException;
 use PDO;
 use Throwable;
 
 final class DeleteUserFromBoardUseCase
 {
     public function __construct(
+        private readonly BoardRepository $board_repository,
         private readonly BoardUserRepository $board_user_repository,
         private readonly TaskUserRepository $task_user_repository,
         private readonly PDO $pdo
@@ -23,42 +27,46 @@ final class DeleteUserFromBoardUseCase
     public function execute(string $board_id, string $user_id, string $requester_id): void
     {
         if (empty($board_id)) {
-            throw new InvalidArgumentException('The board_id cannot be empty.');
+            throw new ValidationException('The board_id cannot be empty.');
         }
 
         if (empty($user_id)) {
-            throw new InvalidArgumentException('The user_id cannot be empty.');
+            throw new ValidationException('The user_id cannot be empty.');
         }
 
         if (empty($requester_id)) {
-            throw new InvalidArgumentException('The requester_id cannot be empty.');
+            throw new ValidationException('The requester_id cannot be empty.');
+        }
+
+        if (!$this->board_repository->findById($board_id)) {
+            throw new NotFoundException('Board not found.');
         }
 
         $target_member = $this->board_user_repository->findByBoardAndUser($board_id, $user_id);
         if (!$target_member) {
-            throw new InvalidArgumentException('The user is not a member of this board.');
+            throw new NotFoundException('The user is not a member of this board.');
         }
 
         if ($user_id === $requester_id) {
             if ($target_member->getRole() === BoardRole::OWNER) {
-                throw new DomainException('An owner cannot leave the board. You must delete the board or transfer ownership.');
+                throw new ConflictException('An owner cannot leave the board. You must delete it instead.');
             }
         } else {
             $requester_member = $this->board_user_repository->findByBoardAndUser($board_id, $requester_id);
             if (!$requester_member) {
-                throw new InvalidArgumentException('The requester is not a member of this board.');
+                throw new ForbiddenException('The requester is not a member of this board.');
             }
 
             if (!in_array($requester_member->getRole(), [BoardRole::OWNER, BoardRole::ADMIN], true)) {
-                throw new DomainException('Only owners and admins can remove other members from the board.');
+                throw new ForbiddenException('Only owners and admins can remove other members from the board.');
             }
 
             if ($target_member->getRole() === BoardRole::OWNER) {
-                throw new DomainException('An owner cannot be removed from the board.');
+                throw new ForbiddenException('An owner cannot be removed from the board.');
             }
 
             if (!$requester_member->getRole()->canManageMember($target_member->getRole())) {
-                throw new DomainException('Only owners can remove admins from the board.');
+                throw new ForbiddenException('Only owners can remove admins from the board.');
             }
         }
 

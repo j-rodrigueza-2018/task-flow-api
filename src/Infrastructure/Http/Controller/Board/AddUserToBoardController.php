@@ -7,13 +7,10 @@ namespace App\Infrastructure\Http\Controller\Board;
 use App\Application\UseCase\Board\AddUserToBoardUseCase;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
-use DomainException;
-use InvalidArgumentException;
+use App\Domain\Exception\ValidationException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
-use Throwable;
-use ValueError;
 
 final class AddUserToBoardController
 {
@@ -70,21 +67,41 @@ final class AddUserToBoardController
     )]
     #[OA\Response(
         response: 400,
-        description: 'Bad request, missing fields, invalid role, or requester does not belong to the board.',
+        description: 'Bad request, missing fields or invalid role.',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
-                new OA\Property(property: 'message', type: 'string', example: 'Field "user_id" is required.')
+                new OA\Property(property: 'message', type: 'string', example: 'The user_id cannot be empty.')
+            ]
+        )
+    )]
+    #[OA\Response(
+        response: 403,
+        description: 'Permission denied.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'Requester does not have permission to add users to this board.')
+            ]
+        )
+    )]
+    #[OA\Response(
+        response: 404,
+        description: 'Board not found.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'Board not found.')
             ]
         )
     )]
     #[OA\Response(
         response: 409,
-        description: 'Domain exception, such as the user already existing in the board or lacking permissions.',
+        description: 'The user is already a member of the board.',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
-                new OA\Property(property: 'message', type: 'string', example: 'Requester does not have permission to add users to this board.')
+                new OA\Property(property: 'message', type: 'string', example: 'The user is already a member of this board.')
             ]
         )
     )]
@@ -94,85 +111,44 @@ final class AddUserToBoardController
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
-                new OA\Property(property: 'message', type: 'string', example: 'An unexpected error occurred while adding the user to the board.')
+                new OA\Property(property: 'message', type: 'string', example: 'Internal server error.')
             ]
         )
     )]
     public function __invoke(Request $request, Response $response, array $args): Response
     {
-        try {
-            $jwt_payload = $request->getAttribute('jwt_payload');
-            $request_data = (array) $request->getParsedBody();
+        $jwt_payload = $request->getAttribute('jwt_payload');
+        $request_data = (array) $request->getParsedBody();
 
-            $board_user = $this->use_case->execute(
-                board_id: strval($args['id'] ?? ''),
-                user_id: strval($request_data['user_id'] ?? ''),
-                board_role: BoardRole::from(strval($request_data['role'] ?? '')),
-                requester_id: strval($jwt_payload->sub)
-            );
-
-            $payload = json_encode([
-                'status' => 'success',
-                'message' => 'User added to board successfully.',
-                'data' => [
-                    'id' => $board_user->getId(),
-                    'board_id' => $board_user->getBoardId(),
-                    'user_id' => $board_user->getUserId(),
-                    'role' => $board_user->getRole()->value,
-                    'created_at' => $board_user->getCreatedAt()->format('Y-m-d H:i:s'),
-                    'updated_at' => $board_user->getUpdatedAt()->format('Y-m-d H:i:s')
-                ]
-            ]);
-
-            $response->getBody()->write($payload);
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(201);
-        } catch (ValueError $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => 'Invalid role provided. Please check the accepted roles.'
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(400);
-        } catch (InvalidArgumentException $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => $exception->getMessage()
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(400);
-        } catch (DomainException $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => $exception->getMessage()
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(409);
-        } catch (Throwable $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => 'An unexpected error occurred while adding the user to the board.'
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(500);
+        $board_role = BoardRole::tryFrom(strval($request_data['role'] ?? ''));
+        if ($board_role === null) {
+            throw new ValidationException('Invalid role provided. Please check the accepted roles.');
         }
+
+        $board_user = $this->use_case->execute(
+            board_id: strval($args['id'] ?? ''),
+            user_id: strval($request_data['user_id'] ?? ''),
+            board_role: $board_role,
+            requester_id: strval($jwt_payload->sub)
+        );
+
+        $payload = json_encode([
+            'status' => 'success',
+            'message' => 'User added to board successfully.',
+            'data' => [
+                'id' => $board_user->getId(),
+                'board_id' => $board_user->getBoardId(),
+                'user_id' => $board_user->getUserId(),
+                'role' => $board_user->getRole()->value,
+                'created_at' => $board_user->getCreatedAt()->format('Y-m-d H:i:s'),
+                'updated_at' => $board_user->getUpdatedAt()->format('Y-m-d H:i:s')
+            ]
+        ]);
+
+        $response->getBody()->write($payload);
+
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withStatus(201);
     }
 }

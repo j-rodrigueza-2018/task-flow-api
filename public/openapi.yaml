@@ -53,6 +53,15 @@ paths:
                   status: { type: string, example: error }
                   message: { type: string, example: 'Requester does not have permission to access this board.' }
                 type: object
+        '404':
+          description: 'Board not found.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Board not found.' }
+                type: object
         '500':
           description: 'Internal server error.'
           content:
@@ -60,7 +69,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An error occurred while retrieving board users.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -
@@ -112,22 +121,40 @@ paths:
                   data: { $ref: '#/components/schemas/BoardUser' }
                 type: object
         '400':
-          description: 'Bad request, missing fields, invalid role, or requester does not belong to the board.'
+          description: 'Bad request, missing fields or invalid role.'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'Field "user_id" is required.' }
+                  message: { type: string, example: 'The user_id cannot be empty.' }
                 type: object
-        '409':
-          description: 'Domain exception, such as the user already existing in the board or lacking permissions.'
+        '403':
+          description: 'Permission denied.'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
                   message: { type: string, example: 'Requester does not have permission to add users to this board.' }
+                type: object
+        '404':
+          description: 'Board not found.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Board not found.' }
+                type: object
+        '409':
+          description: 'The user is already a member of the board.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'The user is already a member of this board.' }
                 type: object
         '500':
           description: 'Internal server error.'
@@ -136,7 +163,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An unexpected error occurred while adding the user to the board.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -
@@ -175,7 +202,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An error occurred while retrieving user boards.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -
@@ -226,6 +253,13 @@ paths:
                 type: object
         '500':
           description: 'Internal server error.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Internal server error.' }
+                type: object
       security:
         -
           bearerAuth: []
@@ -255,8 +289,17 @@ paths:
                   status: { type: string, example: success }
                   data: { $ref: '#/components/schemas/Board' }
                 type: object
+        '403':
+          description: 'Permission denied.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'User does not have permission to access this board.' }
+                type: object
         '404':
-          description: 'Board not found or access denied.'
+          description: 'Board not found.'
           content:
             application/json:
               schema:
@@ -271,7 +314,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An error occurred while retrieving the board.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -
@@ -302,7 +345,16 @@ paths:
                   message: { type: string, example: 'Board deleted successfully.' }
                 type: object
         '400':
-          description: 'Bad request or permission denied.'
+          description: 'Bad request (e.g., empty board id).'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'The board_id cannot be empty.' }
+                type: object
+        '403':
+          description: 'Permission denied.'
           content:
             application/json:
               schema:
@@ -310,14 +362,14 @@ paths:
                   status: { type: string, example: error }
                   message: { type: string, example: 'Requester does not have permission to delete this board.' }
                 type: object
-        '409':
-          description: 'Conflict, board is already deleted.'
+        '404':
+          description: 'Board not found.'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'The board is already deleted.' }
+                  message: { type: string, example: 'Board not found.' }
                 type: object
         '500':
           description: 'Internal server error.'
@@ -326,7 +378,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An unexpected error occurred while deleting the board.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -
@@ -374,13 +426,31 @@ paths:
                   data: { $ref: '#/components/schemas/Board' }
                 type: object
         '400':
-          description: 'Bad request or permission denied.'
+          description: 'Bad request or validation error.'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'Board not found. / Requester does not have permission to update this board.' }
+                  message: { type: string, example: 'The name must be between 10 and 255 characters long.' }
+                type: object
+        '403':
+          description: 'Permission denied.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Requester does not have permission to update this board.' }
+                type: object
+        '404':
+          description: 'Board not found.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Board not found.' }
                 type: object
         '500':
           description: 'Internal server error.'
@@ -389,7 +459,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An error occurred while updating the board.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -
@@ -438,13 +508,22 @@ paths:
                   message: { type: string, example: 'Only owners and admins can remove other members from the board.' }
                 type: object
         '404':
-          description: 'Board, user, or membership not found.'
+          description: 'Board or membership not found.'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
                   message: { type: string, example: 'The user is not a member of this board.' }
+                type: object
+        '409':
+          description: 'The owner cannot leave the board.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'An owner cannot leave the board. You must delete it instead.' }
                 type: object
         '500':
           description: 'Internal server error.'
@@ -453,7 +532,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An unexpected error occurred while deleting the user from the board.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -
@@ -503,6 +582,15 @@ paths:
                   status: { type: string, example: error }
                   message: { type: string, example: 'Requester does not have permission to access this board.' }
                 type: object
+        '404':
+          description: 'Board not found.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Board not found.' }
+                type: object
         '500':
           description: 'Internal server error.'
           content:
@@ -510,7 +598,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An error occurred while retrieving board tasks.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -

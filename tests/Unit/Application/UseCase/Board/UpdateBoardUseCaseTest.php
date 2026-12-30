@@ -8,10 +8,12 @@ use App\Application\UseCase\Board\UpdateBoardUseCase;
 use App\Domain\Entity\Board;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -47,8 +49,8 @@ final class UpdateBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('', uuid_create(UUID_TYPE_RANDOM), 'New Name', 'New Description');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The board_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -65,8 +67,8 @@ final class UpdateBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute(uuid_create(UUID_TYPE_RANDOM), '', 'New Name', 'New Description');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The requester_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -92,8 +94,8 @@ final class UpdateBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $requester_id, 'New Name Valid', 'New Description');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected NotFoundException was not thrown.');
+        } catch (NotFoundException $exception) {
             $this->assertEquals('Board not found.', $exception->getMessage());
         }
     }
@@ -129,8 +131,8 @@ final class UpdateBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $requester_id, 'New Name Valid', 'New Description');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('Requester does not have permission to update this board.', $exception->getMessage());
         }
     }
@@ -159,7 +161,7 @@ final class UpdateBoardUseCaseTest extends TestCase
             ->expects($this->never())
             ->method('save');
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(ForbiddenException::class);
         $this->expectExceptionMessageIs('Requester does not have permission to update this board.');
 
         $this->use_case->execute($board_id, $requester_id, 'New Name Valid', null);

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Http;
 
-use Psr\Http\Message\ResponseInterface;
-
 final class ErrorResponseTest extends HttpTestCase
 {
     public function testItLogsUnexpectedErrorsWithoutShowingTheirDetails(): void
@@ -53,15 +51,5 @@ final class ErrorResponseTest extends HttpTestCase
 
         $this->assertSame(405, $response->getStatusCode());
         $this->assertStringContainsString('POST', $response->getHeaderLine('Allow'));
-    }
-
-    private function assertError(int $status_code, string $message, ResponseInterface $response): void
-    {
-        $this->assertSame($status_code, $response->getStatusCode());
-        $this->assertSame('application/json', $response->getHeaderLine('Content-Type'));
-        $this->assertSame(
-            ['status' => 'error', 'message' => $message],
-            json_decode((string) $response->getBody(), true)
-        );
     }
 }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Http;
 
+use App\Domain\Entity\User;
 use DI\Container;
+use Firebase\JWT\JWT;
 use Override;
 use PDO;
 use Psr\Http\Message\ResponseInterface;
@@ -52,5 +54,22 @@ abstract class HttpTestCase extends IntegrationTestCase
         }
 
         return $this->app->handle($request);
+    }
+
+    protected function requestAs(User $user, string $method, string $path, ?array $body = null): ResponseInterface
+    {
+        $token = JWT::encode(['sub' => $user->getId(), 'exp' => time() + 60], getenv('JWT_SECRET'), 'HS256');
+
+        return $this->request($method, $path, $body, ['Authorization' => "Bearer {$token}"]);
+    }
+
+    protected function assertError(int $status_code, string $message, ResponseInterface $response): void
+    {
+        $this->assertSame($status_code, $response->getStatusCode());
+        $this->assertSame('application/json', $response->getHeaderLine('Content-Type'));
+        $this->assertSame(
+            ['status' => 'error', 'message' => $message],
+            json_decode((string) $response->getBody(), true)
+        );
     }
 }

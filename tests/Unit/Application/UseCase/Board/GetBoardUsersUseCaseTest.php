@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Unit\Application\UseCase\Board;
 
 use App\Application\UseCase\Board\GetBoardUsersUseCase;
+use App\Domain\Entity\Board;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\ValidationException;
+use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use DateTimeImmutable;
-use DomainException;
-use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -24,7 +26,11 @@ final class GetBoardUsersUseCaseTest extends TestCase
     protected function setUp(): void
     {
         $this->board_user_repository_mock = $this->createMock(BoardUserRepository::class);
-        $this->use_case = new GetBoardUsersUseCase($this->board_user_repository_mock);
+        $board = new Board(uuid_create(UUID_TYPE_RANDOM), 'Test Board', null, new DateTimeImmutable(), new DateTimeImmutable());
+        $this->use_case = new GetBoardUsersUseCase(
+            $this->createConfiguredStub(BoardRepository::class, ['findById' => $board]),
+            $this->board_user_repository_mock
+        );
     }
 
     public function testItThrowsExceptionIfBoardIdIsEmpty(): void
@@ -39,8 +45,8 @@ final class GetBoardUsersUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('', uuid_create(UUID_TYPE_RANDOM));
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The board_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -57,8 +63,8 @@ final class GetBoardUsersUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute(uuid_create(UUID_TYPE_RANDOM), '');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The requester_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -80,8 +86,8 @@ final class GetBoardUsersUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $requester_id);
-            $this->fail('Expected DomainException was not thrown.');
-        } catch (DomainException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('Requester does not have permission to access this board.', $exception->getMessage());
         }
     }

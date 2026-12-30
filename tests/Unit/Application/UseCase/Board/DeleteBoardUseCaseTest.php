@@ -8,11 +8,13 @@ use App\Application\UseCase\Board\DeleteBoardUseCase;
 use App\Domain\Entity\Board;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ConflictException;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use DateTimeImmutable;
-use DomainException;
-use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -47,8 +49,8 @@ final class DeleteBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('', uuid_create(UUID_TYPE_RANDOM));
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The board_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -69,8 +71,8 @@ final class DeleteBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute(uuid_create(UUID_TYPE_RANDOM), '');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The requester_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -96,8 +98,8 @@ final class DeleteBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $requester_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected NotFoundException was not thrown.');
+        } catch (NotFoundException $exception) {
             $this->assertEquals('Board not found.', $exception->getMessage());
         }
     }
@@ -142,8 +144,8 @@ final class DeleteBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $requester_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('Requester does not have permission to delete this board.', $exception->getMessage());
         }
     }
@@ -179,8 +181,8 @@ final class DeleteBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $requester_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('Requester does not have permission to delete this board.', $exception->getMessage());
         }
     }
@@ -228,8 +230,8 @@ final class DeleteBoardUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($board_id, $requester_id);
-            $this->fail('Expected DomainException was not thrown.');
-        } catch (DomainException $exception) {
+            $this->fail('Expected ConflictException was not thrown.');
+        } catch (ConflictException $exception) {
             $this->assertEquals('The board is already deleted.', $exception->getMessage());
         }
     }
