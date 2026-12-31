@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Entity;
 
+use App\Domain\Exception\ConflictException;
+use App\Domain\Exception\ValidationException;
 use DateTimeImmutable;
-use DomainException;
-use InvalidArgumentException;
 use OpenApi\Attributes as OA;
 
 #[OA\Schema(
@@ -164,7 +164,7 @@ final class Task
     public function delete(): void
     {
         if ($this->isDeleted()) {
-            throw new DomainException('The task is already deleted.');
+            throw new ConflictException('The task is already deleted.');
         }
 
         $this->deleted_at = new DateTimeImmutable();
@@ -174,25 +174,25 @@ final class Task
     private function validateTitle(string $title): void
     {
         if (trim($title) === '') {
-            throw new InvalidArgumentException('The title cannot be empty.');
+            throw new ValidationException('The title cannot be empty.');
         }
 
         if (mb_strlen($title) < 3 || mb_strlen($title) > 255) {
-            throw new InvalidArgumentException('The title must be between 3 and 255 characters long.');
+            throw new ValidationException('The title must be between 3 and 255 characters long.');
         }
     }
 
     private function validateStatus(string $status): void
     {
         if (!in_array($status, self::ALLOWED_STATUSES, true)) {
-            throw new InvalidArgumentException('The status must be one of the allowed statuses: ' . implode(', ', self::ALLOWED_STATUSES));
+            throw new ValidationException('The status must be one of the allowed statuses: ' . implode(', ', self::ALLOWED_STATUSES));
         }
     }
 
     private function validateBoardId(string $board_id): void
     {
         if (trim($board_id) === '') {
-            throw new InvalidArgumentException('The board ID cannot be empty.');
+            throw new ValidationException('The board ID cannot be empty.');
         }
     }
 

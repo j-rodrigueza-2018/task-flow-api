@@ -6,9 +6,9 @@ namespace Tests\Unit\Application\UseCase\Task;
 
 use App\Application\UseCase\Task\GetUserTasksUseCase;
 use App\Domain\Entity\Task;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\TaskRepository;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -35,8 +35,8 @@ final class GetUserTasksUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The user_id cannot be empty.', $exception->getMessage());
         }
     }

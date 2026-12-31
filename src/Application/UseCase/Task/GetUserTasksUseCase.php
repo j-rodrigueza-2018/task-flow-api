@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Application\UseCase\Task;
 
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\TaskRepository;
-use InvalidArgumentException;
 
 final class GetUserTasksUseCase
 {
@@ -16,7 +16,7 @@ final class GetUserTasksUseCase
     public function execute(string $user_id): array
     {
         if (empty($user_id)) {
-            throw new InvalidArgumentException('The user_id cannot be empty.');
+            throw new ValidationException('The user_id cannot be empty.');
         }
 
         return $this->taskRepository->findByUserId($user_id);

@@ -651,10 +651,44 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'Field "user_id" is required.' }
+                  message: { type: string, example: 'The user_id cannot be empty.' }
+                type: object
+        '403':
+          description: 'Permission denied.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'You do not have permission to assign users to this task.' }
+                type: object
+        '404':
+          description: 'Task not found.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Task not found.' }
+                type: object
+        '409':
+          description: 'The user is already assigned to the task or is not a member of its board.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'The user is already assigned to this task.' }
                 type: object
         '500':
           description: 'Internal server error.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Internal server error.' }
+                type: object
       security:
         -
           bearerAuth: []
@@ -678,6 +712,13 @@ paths:
                 type: object
         '500':
           description: 'Internal server error.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Internal server error.' }
+                type: object
       security:
         -
           bearerAuth: []
@@ -723,7 +764,7 @@ paths:
                   data: { $ref: '#/components/schemas/Task' }
                 type: object
         '400':
-          description: 'Bad request or validation error'
+          description: 'Bad request or validation error.'
           content:
             application/json:
               schema:
@@ -731,8 +772,33 @@ paths:
                   status: { type: string, example: error }
                   message: { type: string, example: 'The title cannot be empty.' }
                 type: object
+        '403':
+          description: 'Permission denied.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'User does not have permission to create tasks in this board.' }
+                type: object
+        '404':
+          description: 'Board not found.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Board not found.' }
+                type: object
         '500':
-          description: 'Internal server error'
+          description: 'Internal server error.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Internal server error.' }
+                type: object
       security:
         -
           bearerAuth: []
@@ -762,17 +828,42 @@ paths:
                   status: { type: string, example: success }
                   data: { $ref: '#/components/schemas/Task' }
                 type: object
-        '404':
-          description: 'Task not found or invalid ID.'
+        '400':
+          description: 'Bad request (e.g., empty task id).'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'Task not found or unauthorized.' }
+                  message: { type: string, example: 'The task_id cannot be empty.' }
+                type: object
+        '403':
+          description: 'Permission denied.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'User does not have permission to access this task.' }
+                type: object
+        '404':
+          description: 'Task not found.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Task not found.' }
                 type: object
         '500':
           description: 'Internal server error.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Internal server error.' }
+                type: object
       security:
         -
           bearerAuth: []
@@ -802,13 +893,31 @@ paths:
                   message: { type: string, example: 'Task deleted successfully.' }
                 type: object
         '400':
-          description: 'Bad request or validation error.'
+          description: 'Bad request (e.g., empty task id).'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'The task is already deleted.' }
+                  message: { type: string, example: 'The task_id cannot be empty.' }
+                type: object
+        '403':
+          description: 'Permission denied.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'User does not have permission to delete this task.' }
+                type: object
+        '404':
+          description: 'Task not found.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Task not found.' }
                 type: object
         '500':
           description: 'Internal server error.'
@@ -817,7 +926,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An unexpected error occurred while deleting the task.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -
@@ -883,6 +992,24 @@ paths:
                   status: { type: string, example: error }
                   message: { type: string, example: 'The title must be between 3 and 255 characters long.' }
                 type: object
+        '403':
+          description: 'Permission denied.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'User does not have permission to update this task.' }
+                type: object
+        '404':
+          description: 'Task or target board not found.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Task not found.' }
+                type: object
         '500':
           description: 'Internal server error.'
           content:
@@ -890,7 +1017,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An error occurred while updating the task.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -
@@ -930,7 +1057,25 @@ paths:
                   message: { type: string, example: 'User removed from the task successfully.' }
                 type: object
         '400':
-          description: 'Bad request or validation error.'
+          description: 'Bad request (e.g., empty task id).'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'The task_id cannot be empty.' }
+                type: object
+        '403':
+          description: 'Permission denied.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'You do not have permission to remove users from this task.' }
+                type: object
+        '404':
+          description: 'Task or assignment not found.'
           content:
             application/json:
               schema:
@@ -945,7 +1090,7 @@ paths:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'An unexpected error occurred while deleting the user from the task.' }
+                  message: { type: string, example: 'Internal server error.' }
                 type: object
       security:
         -

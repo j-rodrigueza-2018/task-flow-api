@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Application\UseCase\Task;
 
 use App\Domain\Entity\Task;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use App\Domain\Repository\TaskRepository;
 use App\Domain\Repository\TaskUserRepository;
-use InvalidArgumentException;
 use PDO;
 use Throwable;
 
@@ -32,33 +34,33 @@ final class UpdateTaskUseCase
         ?string $board_id
     ): Task {
         if (empty($task_id)) {
-            throw new InvalidArgumentException('The task_id cannot be empty.');
+            throw new ValidationException('The task_id cannot be empty.');
         }
 
         if (empty($requester_id)) {
-            throw new InvalidArgumentException('The requester_id cannot be empty.');
+            throw new ValidationException('The requester_id cannot be empty.');
         }
 
         $task = $this->task_repository->findById($task_id);
         if (!$task) {
-            throw new InvalidArgumentException('Task not found.');
+            throw new NotFoundException('Task not found.');
         }
 
         $source_member = $this->board_user_repository->findByBoardAndUser($task->getBoardId(), $requester_id);
         if (!$source_member || !$source_member->getRole()->canManageTasks()) {
-            throw new InvalidArgumentException('User does not have permission to update this task.');
+            throw new ForbiddenException('User does not have permission to update this task.');
         }
 
         $is_moving_board = $board_id !== null && $board_id !== $task->getBoardId();
         if ($is_moving_board) {
             $target_board = $this->board_repository->findById($board_id);
             if (!$target_board) {
-                throw new InvalidArgumentException('Target board not found.');
+                throw new NotFoundException('Target board not found.');
             }
 
             $target_member = $this->board_user_repository->findByBoardAndUser($board_id, $requester_id);
             if (!$target_member || !$target_member->getRole()->canManageTasks()) {
-                throw new InvalidArgumentException('User does not have permission to move tasks to the target board.');
+                throw new ForbiddenException('User does not have permission to move tasks to the target board.');
             }
         }
 

@@ -6,11 +6,9 @@ namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\GetTaskUseCase;
 use App\Domain\Entity\Task;
-use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
-use Throwable;
 
 final class GetTaskController
 {
@@ -43,69 +41,71 @@ final class GetTaskController
         )
     )]
     #[OA\Response(
-        response: 404,
-        description: 'Task not found or invalid ID.',
+        response: 400,
+        description: 'Bad request (e.g., empty task id).',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
-                new OA\Property(property: 'message', type: 'string', example: 'Task not found or unauthorized.')
+                new OA\Property(property: 'message', type: 'string', example: 'The task_id cannot be empty.')
+            ]
+        )
+    )]
+    #[OA\Response(
+        response: 403,
+        description: 'Permission denied.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'User does not have permission to access this task.')
+            ]
+        )
+    )]
+    #[OA\Response(
+        response: 404,
+        description: 'Task not found.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'Task not found.')
             ]
         )
     )]
     #[OA\Response(
         response: 500,
-        description: 'Internal server error.'
+        description: 'Internal server error.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'Internal server error.')
+            ]
+        )
     )]
     public function __invoke(Request $request, Response $response, array $args): Response
     {
-        try {
-            $jwt_payload = $request->getAttribute('jwt_payload');
+        $jwt_payload = $request->getAttribute('jwt_payload');
 
-            $task = $this->use_case->execute(
-                task_id: strval($args['id']),
-                requester_id: strval($jwt_payload->sub)
-            );
+        $task = $this->use_case->execute(
+            task_id: strval($args['id']),
+            requester_id: strval($jwt_payload->sub)
+        );
 
-            $payload = json_encode([
-                'status' => 'success',
-                'data' => [
-                    'id' => $task->getId(),
-                    'title' => $task->getTitle(),
-                    'description' => $task->getDescription(),
-                    'status' => $task->getStatus(),
-                    'board_id' => $task->getBoardId(),
-                    'created_at' => $task->getCreatedAt()->format('Y-m-d H:i:s'),
-                    'updated_at' => $task->getUpdatedAt()->format('Y-m-d H:i:s')
-                ]
-            ]);
+        $payload = json_encode([
+            'status' => 'success',
+            'data' => [
+                'id' => $task->getId(),
+                'title' => $task->getTitle(),
+                'description' => $task->getDescription(),
+                'status' => $task->getStatus(),
+                'board_id' => $task->getBoardId(),
+                'created_at' => $task->getCreatedAt()->format('Y-m-d H:i:s'),
+                'updated_at' => $task->getUpdatedAt()->format('Y-m-d H:i:s')
+            ]
+        ]);
 
-            $response->getBody()->write($payload);
+        $response->getBody()->write($payload);
 
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(200);
-        } catch (InvalidArgumentException $exception) {
-            $payload = json_encode([
-                'status' => 'error',
-                'message' => $exception->getMessage()
-            ]);
-
-            $response->getBody()->write($payload);
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(404);
-        } catch (Throwable $exception) {
-            $payload = json_encode([
-                'status' => 'error',
-                'message' => 'An error occurred while retrieving the task.'
-            ]);
-
-            $response->getBody()->write($payload);
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(500);
-        }
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withStatus(200);
     }
 }

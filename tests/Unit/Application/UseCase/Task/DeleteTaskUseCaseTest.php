@@ -8,10 +8,12 @@ use App\Application\UseCase\Task\DeleteTaskUseCase;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Entity\Task;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardUserRepository;
 use App\Domain\Repository\TaskRepository;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,8 +48,8 @@ final class DeleteTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('', uuid_create(UUID_TYPE_RANDOM));
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The task_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -64,8 +66,8 @@ final class DeleteTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute(uuid_create(UUID_TYPE_RANDOM), '');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The requester_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -87,8 +89,8 @@ final class DeleteTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($task_id, $requester_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected NotFoundException was not thrown.');
+        } catch (NotFoundException $exception) {
             $this->assertEquals('Task not found.', $exception->getMessage());
         }
     }
@@ -127,8 +129,8 @@ final class DeleteTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($task_id, $requester_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('User does not have permission to delete this task.', $exception->getMessage());
         }
     }
@@ -156,7 +158,7 @@ final class DeleteTaskUseCaseTest extends TestCase
             ->expects($this->never())
             ->method('delete');
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(ForbiddenException::class);
         $this->expectExceptionMessageIs('User does not have permission to delete this task.');
 
         $this->use_case->execute($task_id, $requester_id);

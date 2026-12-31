@@ -10,12 +10,14 @@ use App\Domain\Entity\BoardUser;
 use App\Domain\Entity\Task;
 use App\Domain\Entity\TaskUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Exception\NotFoundException;
+use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use App\Domain\Repository\TaskRepository;
 use App\Domain\Repository\TaskUserRepository;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use Override;
 use PDO;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
@@ -62,8 +64,8 @@ final class UpdateTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute('', uuid_create(UUID_TYPE_RANDOM), 'Title', null, null, null);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The task_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -80,8 +82,8 @@ final class UpdateTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute(uuid_create(UUID_TYPE_RANDOM), '', 'Title', null, null, null);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $exception) {
             $this->assertEquals('The requester_id cannot be empty.', $exception->getMessage());
         }
     }
@@ -103,8 +105,8 @@ final class UpdateTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($task_id, $requester_id, 'Title', null, null, null);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected NotFoundException was not thrown.');
+        } catch (NotFoundException $exception) {
             $this->assertEquals('Task not found.', $exception->getMessage());
         }
     }
@@ -143,8 +145,8 @@ final class UpdateTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($task_id, $requester_id, 'New Title', null, null, null);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('User does not have permission to update this task.', $exception->getMessage());
         }
     }
@@ -242,8 +244,8 @@ final class UpdateTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($task_id, $requester_id, 'New Title', null, null, null);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('User does not have permission to update this task.', $exception->getMessage());
         }
     }
@@ -298,8 +300,8 @@ final class UpdateTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($task_id, $requester_id, null, null, null, $target_board_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected NotFoundException was not thrown.');
+        } catch (NotFoundException $exception) {
             $this->assertEquals('Target board not found.', $exception->getMessage());
         }
     }
@@ -361,8 +363,8 @@ final class UpdateTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($task_id, $requester_id, null, null, null, $target_board_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('User does not have permission to move tasks to the target board.', $exception->getMessage());
         }
     }
@@ -433,8 +435,8 @@ final class UpdateTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($task_id, $requester_id, null, null, null, $target_board_id);
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('User does not have permission to move tasks to the target board.', $exception->getMessage());
         }
     }

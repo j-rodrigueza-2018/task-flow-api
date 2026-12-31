@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace Tests\Unit\Application\UseCase\Task;
 
 use App\Application\UseCase\Task\CreateTaskUseCase;
+use App\Domain\Entity\Board;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Entity\Task;
 use App\Domain\Entity\TaskUser;
 use App\Domain\Enum\BoardRole;
+use App\Domain\Exception\ForbiddenException;
+use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use App\Domain\Repository\TaskRepository;
 use App\Domain\Repository\TaskUserRepository;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use Override;
 use PDO;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -33,7 +35,9 @@ final class CreateTaskUseCaseTest extends TestCase
         $this->task_user_repository_mock = $this->createMock(TaskUserRepository::class);
         $this->board_user_repository_mock = $this->createMock(BoardUserRepository::class);
 
+        $board = new Board(uuid_create(UUID_TYPE_RANDOM), 'Test Board', null, new DateTimeImmutable(), new DateTimeImmutable());
         $this->use_case = new CreateTaskUseCase(
+            board_repository: $this->createConfiguredStub(BoardRepository::class, ['findById' => $board]),
             task_repository: $this->task_repository_mock,
             task_user_repository: $this->task_user_repository_mock,
             board_user_repository: $this->board_user_repository_mock,
@@ -62,8 +66,8 @@ final class CreateTaskUseCaseTest extends TestCase
 
         try {
             $this->use_case->execute($user_id, $board_id, 'New Task');
-            $this->fail('Expected InvalidArgumentException was not thrown.');
-        } catch (InvalidArgumentException $exception) {
+            $this->fail('Expected ForbiddenException was not thrown.');
+        } catch (ForbiddenException $exception) {
             $this->assertEquals('User does not have permission to create tasks in this board.', $exception->getMessage());
         }
     }
@@ -88,7 +92,7 @@ final class CreateTaskUseCaseTest extends TestCase
             ->expects($this->never())
             ->method('save');
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(ForbiddenException::class);
         $this->expectExceptionMessageIs('User does not have permission to create tasks in this board.');
 
         $this->use_case->execute($requester_id, $board_id, 'New Task');

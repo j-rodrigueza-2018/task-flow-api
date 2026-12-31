@@ -9,7 +9,6 @@ use App\Domain\Entity\Task;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
-use Throwable;
 
 final class GetUserTasksController
 {
@@ -42,45 +41,38 @@ final class GetUserTasksController
     #[OA\Response(
         response: 500,
         description: 'Internal server error.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'Internal server error.')
+            ]
+        )
     )]
     public function __invoke(Request $request, Response $response): Response
     {
-        try {
-            $jwt_payload = $request->getAttribute('jwt_payload');
+        $jwt_payload = $request->getAttribute('jwt_payload');
 
-            $tasks = $this->use_case->execute($jwt_payload->sub);
+        $tasks = $this->use_case->execute($jwt_payload->sub);
 
-            $tasks_data = array_map(fn($task) => [
-                'id' => $task->getId(),
-                'title' => $task->getTitle(),
-                'description' => $task->getDescription(),
-                'status' => $task->getStatus(),
-                'created_at' => $task->getCreatedAt()->format('Y-m-d H:i:s'),
-                'updated_at' => $task->getUpdatedAt()->format('Y-m-d H:i:s')
-            ], $tasks);
+        $tasks_data = array_map(fn($task) => [
+            'id' => $task->getId(),
+            'title' => $task->getTitle(),
+            'description' => $task->getDescription(),
+            'status' => $task->getStatus(),
+            'created_at' => $task->getCreatedAt()->format('Y-m-d H:i:s'),
+            'updated_at' => $task->getUpdatedAt()->format('Y-m-d H:i:s')
+        ], $tasks);
 
-            $payload = json_encode([
-                'status' => 'success',
-                'message' => 'User tasks retrieved successfully.',
-                'data' => $tasks_data
-            ]);
+        $payload = json_encode([
+            'status' => 'success',
+            'message' => 'User tasks retrieved successfully.',
+            'data' => $tasks_data
+        ]);
 
-            $response->getBody()->write($payload);
+        $response->getBody()->write($payload);
 
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(200);
-        } catch (Throwable $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => 'An error occurred while retrieving user tasks.'
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(500);
-        }
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withStatus(200);
     }
 }

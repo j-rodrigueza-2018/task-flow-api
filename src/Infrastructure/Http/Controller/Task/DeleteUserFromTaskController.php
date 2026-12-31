@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\DeleteUserFromTaskUseCase;
-use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
-use Throwable;
 
 final class DeleteUserFromTaskController
 {
@@ -50,7 +48,27 @@ final class DeleteUserFromTaskController
     )]
     #[OA\Response(
         response: 400,
-        description: 'Bad request or validation error.',
+        description: 'Bad request (e.g., empty task id).',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'The task_id cannot be empty.')
+            ]
+        )
+    )]
+    #[OA\Response(
+        response: 403,
+        description: 'Permission denied.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'You do not have permission to remove users from this task.')
+            ]
+        )
+    )]
+    #[OA\Response(
+        response: 404,
+        description: 'Task or assignment not found.',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
@@ -64,53 +82,29 @@ final class DeleteUserFromTaskController
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
-                new OA\Property(property: 'message', type: 'string', example: 'An unexpected error occurred while deleting the user from the task.')
+                new OA\Property(property: 'message', type: 'string', example: 'Internal server error.')
             ]
         )
     )]
     public function __invoke(Request $request, Response $response, array $args): Response
     {
-        try {
-            $jwt_payload = $request->getAttribute('jwt_payload');
+        $jwt_payload = $request->getAttribute('jwt_payload');
 
-            $this->use_case->execute(
-                task_id: strval($args['id'] ?? ''),
-                user_id: strval($args['user_id'] ?? ''),
-                requester_id: strval($jwt_payload->sub)
-            );
+        $this->use_case->execute(
+            task_id: strval($args['id'] ?? ''),
+            user_id: strval($args['user_id'] ?? ''),
+            requester_id: strval($jwt_payload->sub)
+        );
 
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'success',
-                    'message' => 'User removed from the task successfully.'
-                ])
-            );
+        $response->getBody()->write(
+            json_encode([
+                'status' => 'success',
+                'message' => 'User removed from the task successfully.'
+            ])
+        );
 
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(200);
-        } catch (InvalidArgumentException $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => $exception->getMessage()
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(400);
-        } catch (Throwable $exception) {
-            $response->getBody()->write(
-                json_encode([
-                    'status' => 'error',
-                    'message' => 'An unexpected error occurred while deleting the user from the task.'
-                ])
-            );
-
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(500);
-        }
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withStatus(200);
     }
 }
