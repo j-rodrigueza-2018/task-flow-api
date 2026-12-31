@@ -42,23 +42,24 @@ final class DeleteUserFromBoardUseCase
             throw new NotFoundException('Board not found.');
         }
 
-        $target_member = $this->board_user_repository->findByBoardAndUser($board_id, $user_id);
-        if (!$target_member) {
-            throw new NotFoundException('The user is not a member of this board.');
+        // The requester is checked first, so that outsiders cannot find out who belongs to the board
+        $requester_member = $this->board_user_repository->findByBoardAndUser($board_id, $requester_id);
+        if (!$requester_member) {
+            throw new ForbiddenException('The requester is not a member of this board.');
         }
 
         if ($user_id === $requester_id) {
-            if ($target_member->getRole() === BoardRole::OWNER) {
+            if ($requester_member->getRole() === BoardRole::OWNER) {
                 throw new ConflictException('An owner cannot leave the board. You must delete it instead.');
             }
         } else {
-            $requester_member = $this->board_user_repository->findByBoardAndUser($board_id, $requester_id);
-            if (!$requester_member) {
-                throw new ForbiddenException('The requester is not a member of this board.');
-            }
-
             if (!in_array($requester_member->getRole(), [BoardRole::OWNER, BoardRole::ADMIN], true)) {
                 throw new ForbiddenException('Only owners and admins can remove other members from the board.');
+            }
+
+            $target_member = $this->board_user_repository->findByBoardAndUser($board_id, $user_id);
+            if (!$target_member) {
+                throw new NotFoundException('The user is not a member of this board.');
             }
 
             if ($target_member->getRole() === BoardRole::OWNER) {

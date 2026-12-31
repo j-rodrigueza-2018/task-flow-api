@@ -102,12 +102,15 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
         $board_id = uuid_create(UUID_TYPE_RANDOM);
         $user_id = uuid_create(UUID_TYPE_RANDOM);
         $requester_id = uuid_create(UUID_TYPE_RANDOM);
+        $now = new DateTimeImmutable();
 
         $this->board_user_repository_mock
-            ->expects($this->once())
+            ->expects($this->exactly(2))
             ->method('findByBoardAndUser')
-            ->with($board_id, $user_id)
-            ->willReturn(null);
+            ->willReturnMap([
+                [$board_id, $requester_id, new BoardUser(uuid_create(UUID_TYPE_RANDOM), $board_id, $requester_id, BoardRole::OWNER, $now, $now)],
+                [$board_id, $user_id, null],
+            ]);
 
         $this->board_user_repository_mock
             ->expects($this->never())
@@ -160,25 +163,11 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
         $user_id = uuid_create(UUID_TYPE_RANDOM);
         $requester_id = uuid_create(UUID_TYPE_RANDOM);
 
-        $dummy_board_member = new BoardUser(
-            id: uuid_create(UUID_TYPE_RANDOM),
-            board_id: $board_id,
-            user_id: $user_id,
-            role: BoardRole::MEMBER,
-            created_at: new DateTimeImmutable(),
-            updated_at: new DateTimeImmutable()
-        );
-
         $this->board_user_repository_mock
-            ->expects($this->exactly(2))
+            ->expects($this->once())
             ->method('findByBoardAndUser')
-            ->willReturnCallback(function (string $b_id, string $u_id) use ($requester_id, $user_id, $dummy_board_member) {
-                return match ($u_id) {
-                    $user_id => $dummy_board_member,
-                    $requester_id => null, // El solicitante no pertenece
-                    default => null,
-                };
-            });
+            ->with($board_id, $requester_id)
+            ->willReturn(null);
 
         $this->board_user_repository_mock
             ->expects($this->never())
@@ -198,15 +187,6 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
         $user_id = uuid_create(UUID_TYPE_RANDOM);
         $requester_id = uuid_create(UUID_TYPE_RANDOM);
 
-        $dummy_board_member = new BoardUser(
-            id: uuid_create(UUID_TYPE_RANDOM),
-            board_id: $board_id,
-            user_id: $user_id,
-            role: BoardRole::MEMBER,
-            created_at: new DateTimeImmutable(),
-            updated_at: new DateTimeImmutable()
-        );
-
         $dummy_requester_member = new BoardUser(
             id: uuid_create(UUID_TYPE_RANDOM),
             board_id: $board_id,
@@ -217,15 +197,10 @@ final class DeleteUserFromBoardUseCaseTest extends TestCase
         );
 
         $this->board_user_repository_mock
-            ->expects($this->exactly(2))
+            ->expects($this->once())
             ->method('findByBoardAndUser')
-            ->willReturnCallback(function (string $b_id, string $u_id) use ($requester_id, $user_id, $dummy_board_member, $dummy_requester_member) {
-                return match ($u_id) {
-                    $user_id => $dummy_board_member,
-                    $requester_id => $dummy_requester_member,
-                    default => null,
-                };
-            });
+            ->with($board_id, $requester_id)
+            ->willReturn($dummy_requester_member);
 
         $this->board_user_repository_mock
             ->expects($this->never())

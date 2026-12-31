@@ -82,6 +82,17 @@ final class BoardTest extends HttpTestCase
         $this->assertError(400, $message, $this->boardRequest($this->owner, $id, 'DELETE', '/users/not-a-uuid'));
     }
 
+    public function testOnlyMembersCanSeeWhoBelongsToTheBoard(): void
+    {
+        $id = $this->board->getId();
+        $outsider = $this->createUser();
+        $path = "/users/{$this->createUser()->getId()}";
+
+        $this->assertError(403, 'The requester is not a member of this board.', $this->boardRequest($outsider, $id, 'DELETE', '/users/{member}'));
+        $this->assertError(403, 'The requester is not a member of this board.', $this->boardRequest($outsider, $id, 'DELETE', $path));
+        $this->assertError(404, 'The user is not a member of this board.', $this->boardRequest($this->owner, $id, 'DELETE', $path));
+    }
+
     public function testTheOwnerCanUseEveryEndpoint(): void
     {
         $created = $this->requestAs($this->owner, 'POST', '/api/private/boards', ['name' => 'Another Board']);
