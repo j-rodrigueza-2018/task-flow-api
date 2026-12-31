@@ -62,7 +62,7 @@ final class User
         )]
         private DateTimeImmutable $updated_at
     ) {
-        if (trim($nickname) === '') {
+        if (mb_trim($nickname) === '') {
             throw new ValidationException('The nickname cannot be empty.');
         }
 

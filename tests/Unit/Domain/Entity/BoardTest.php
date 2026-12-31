@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Domain\Entity;
+
+use App\Domain\Entity\Board;
+use App\Domain\Exception\ValidationException;
+use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class BoardTest extends TestCase
+{
+    public static function blankNames(): array
+    {
+        return [
+            'empty' => [''],
+            'spaces' => [str_repeat(' ', 10)],
+            'non-breaking spaces' => [str_repeat("\u{00A0}", 10)],
+        ];
+    }
+
+    #[DataProvider('blankNames')]
+    public function testItRejectsBlankNames(string $name): void
+    {
+        $now = new DateTimeImmutable();
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessageIs('The name cannot be empty.');
+
+        new Board(uuid_create(UUID_TYPE_RANDOM), $name, null, $now, $now, null);
+    }
+}

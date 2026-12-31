@@ -173,7 +173,7 @@ final class Task
 
     private function validateTitle(string $title): void
     {
-        if (trim($title) === '') {
+        if (mb_trim($title) === '') {
             throw new ValidationException('The title cannot be empty.');
         }
 
@@ -191,7 +191,7 @@ final class Task
 
     private function validateBoardId(string $board_id): void
     {
-        if (trim($board_id) === '') {
+        if (mb_trim($board_id) === '') {
             throw new ValidationException('The board ID cannot be empty.');
         }
     }

@@ -134,7 +134,7 @@ final class Board
 
     private function validateName(string $name): void
     {
-        if (trim($name) === '') {
+        if (mb_trim($name) === '') {
             throw new ValidationException('The name cannot be empty.');
         }
 
