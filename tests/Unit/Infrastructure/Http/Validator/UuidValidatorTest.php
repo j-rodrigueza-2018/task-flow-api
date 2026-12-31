@@ -6,6 +6,7 @@ namespace Tests\Unit\Infrastructure\Http\Validator;
 
 use App\Domain\Exception\ValidationException;
 use App\Infrastructure\Http\Validator\UuidValidator;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -53,5 +54,13 @@ final class UuidValidatorTest extends TestCase
         $this->expectExceptionMessageIs('The board_id must be a valid UUID.');
 
         new UuidValidator()->validate($value, 'board_id');
+    }
+
+    public function testItRejectsEmptyFieldNames(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs('The name of the field cannot be empty.');
+
+        new UuidValidator()->validate(uuid_create(UUID_TYPE_RANDOM), "\u{00A0}");
     }
 }

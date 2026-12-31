@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Validator;
 
 use App\Domain\Exception\ValidationException;
+use InvalidArgumentException;
 
 final class UuidValidator
 {
@@ -19,9 +20,14 @@ final class UuidValidator
      * @return string The normalized UUID.
      *
      * @throws ValidationException If the value is empty or is not a valid UUID.
+     * @throws InvalidArgumentException If the name of the field is empty, which is a mistake in our code.
      */
     public function validate(mixed $value, string $name): string
     {
+        if (mb_trim($name) === '') {
+            throw new InvalidArgumentException('The name of the field cannot be empty.');
+        }
+
         if ($value === null || $value === '') {
             throw new ValidationException("The {$name} cannot be empty.");
         }
