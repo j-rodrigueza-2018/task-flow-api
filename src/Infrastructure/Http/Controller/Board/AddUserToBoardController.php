@@ -8,6 +8,7 @@ use App\Application\UseCase\Board\AddUserToBoardUseCase;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
 use App\Domain\Exception\ValidationException;
+use App\Infrastructure\Http\Validator\RequestValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -126,8 +127,8 @@ final class AddUserToBoardController
         }
 
         $board_user = $this->use_case->execute(
-            board_id: strval($args['id'] ?? ''),
-            user_id: strval($request_data['user_id'] ?? ''),
+            board_id: RequestValidator::uuid($args['id'] ?? null, 'board_id'),
+            user_id: RequestValidator::uuid($request_data['user_id'] ?? null, 'user_id'),
             board_role: $board_role,
             requester_id: strval($jwt_payload->sub)
         );

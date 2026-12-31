@@ -71,6 +71,25 @@ final class TaskTest extends HttpTestCase
         $this->assertError(404, 'Task not found.', $response);
     }
 
+    #[DataProvider('taskEndpoints')]
+    public function testItRejectsMalformedTaskIds(string $method, string $path, ?array $body = null): void
+    {
+        $response = $this->taskRequest($this->member, 'not-a-uuid', $method, $path, $body);
+
+        $this->assertError(400, 'The task_id must be a valid UUID.', $response);
+    }
+
+    public function testItRejectsMalformedIdsInTheRequest(): void
+    {
+        $id = $this->task->getId();
+        $new_task = ['board_id' => 'not-a-uuid', 'title' => 'New Task'];
+
+        $this->assertError(400, 'The board_id must be a valid UUID.', $this->requestAs($this->member, 'POST', '/api/private/tasks', $new_task));
+        $this->assertError(400, 'The board_id must be a valid UUID.', $this->taskRequest($this->member, $id, 'PATCH', '', ['board_id' => 'not-a-uuid']));
+        $this->assertError(400, 'The user_id must be a valid UUID.', $this->taskRequest($this->member, $id, 'POST', '/users', ['user_id' => 'not-a-uuid']));
+        $this->assertError(400, 'The user_id must be a valid UUID.', $this->taskRequest($this->member, $id, 'DELETE', '/users/not-a-uuid'));
+    }
+
     public function testItRejectsNewTasksWithoutPermission(): void
     {
         $body = ['board_id' => $this->board->getId(), 'title' => 'New Task'];

@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\GetTaskUseCase;
 use App\Domain\Entity\Task;
+use App\Infrastructure\Http\Validator\RequestValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -42,11 +43,11 @@ final class GetTaskController
     )]
     #[OA\Response(
         response: 400,
-        description: 'Bad request (e.g., empty task id).',
+        description: 'Bad request (e.g., malformed task id).',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
-                new OA\Property(property: 'message', type: 'string', example: 'The task_id cannot be empty.')
+                new OA\Property(property: 'message', type: 'string', example: 'The task_id must be a valid UUID.')
             ]
         )
     )]
@@ -85,7 +86,7 @@ final class GetTaskController
         $jwt_payload = $request->getAttribute('jwt_payload');
 
         $task = $this->use_case->execute(
-            task_id: strval($args['id']),
+            task_id: RequestValidator::uuid($args['id'] ?? null, 'task_id'),
             requester_id: strval($jwt_payload->sub)
         );
 

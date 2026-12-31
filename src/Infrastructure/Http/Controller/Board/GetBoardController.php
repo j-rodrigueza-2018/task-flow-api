@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\GetBoardUseCase;
 use App\Domain\Entity\Board;
+use App\Infrastructure\Http\Validator\RequestValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -37,6 +38,16 @@ final class GetBoardController
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'success'),
                 new OA\Property(property: 'data', ref: Board::class)
+            ]
+        )
+    )]
+    #[OA\Response(
+        response: 400,
+        description: 'Bad request (e.g., malformed board id).',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'The board_id must be a valid UUID.')
             ]
         )
     )]
@@ -75,7 +86,7 @@ final class GetBoardController
         $jwt_payload = $request->getAttribute('jwt_payload');
 
         $board = $this->use_case->execute(
-            board_id: strval($args['id']),
+            board_id: RequestValidator::uuid($args['id'] ?? null, 'board_id'),
             user_id: strval($jwt_payload->sub)
         );
 

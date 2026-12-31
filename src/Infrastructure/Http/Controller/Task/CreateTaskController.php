@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\CreateTaskUseCase;
 use App\Domain\Entity\Task;
+use App\Infrastructure\Http\Validator\RequestValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -110,7 +111,7 @@ final class CreateTaskController
 
         $task = $this->use_case->execute(
             user_id: $jwt_payload->sub ?? '',
-            board_id: $data['board_id'] ?? '',
+            board_id: RequestValidator::uuid($data['board_id'] ?? null, 'board_id'),
             title: $data['title'] ?? '',
             description: $data['description'] ?? null
         );

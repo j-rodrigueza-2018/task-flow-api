@@ -58,6 +58,23 @@ final class BoardTest extends HttpTestCase
         $this->assertError(404, 'Board not found.', $response);
     }
 
+    #[DataProvider('boardEndpoints')]
+    public function testItRejectsMalformedBoardIds(string $method, string $path, ?array $body = null): void
+    {
+        $response = $this->boardRequest($this->owner, 'not-a-uuid', $method, $path, $body);
+
+        $this->assertError(400, 'The board_id must be a valid UUID.', $response);
+    }
+
+    public function testItRejectsMalformedUserIds(): void
+    {
+        $message = 'The user_id must be a valid UUID.';
+        $id = $this->board->getId();
+
+        $this->assertError(400, $message, $this->boardRequest($this->owner, $id, 'POST', '/users', ['user_id' => 'not-a-uuid', 'role' => 'member']));
+        $this->assertError(400, $message, $this->boardRequest($this->owner, $id, 'DELETE', '/users/not-a-uuid'));
+    }
+
     public function testTheOwnerCanUseEveryEndpoint(): void
     {
         $created = $this->requestAs($this->owner, 'POST', '/api/private/boards', ['name' => 'Another Board']);

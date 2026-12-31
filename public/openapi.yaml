@@ -36,13 +36,13 @@ paths:
                   data: { type: array, items: { properties: { id: { type: string, format: uuid }, board_id: { type: string, format: uuid }, user_id: { type: string, format: uuid }, role: { type: string, example: MEMBER }, created_at: { type: string, format: date-time }, updated_at: { type: string, format: date-time } }, type: object } }
                 type: object
         '400':
-          description: 'Bad request (e.g., empty board id).'
+          description: 'Bad request (e.g., malformed board id).'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'The board_id cannot be empty.' }
+                  message: { type: string, example: 'The board_id must be a valid UUID.' }
                 type: object
         '403':
           description: 'Permission denied.'
@@ -289,6 +289,15 @@ paths:
                   status: { type: string, example: success }
                   data: { $ref: '#/components/schemas/Board' }
                 type: object
+        '400':
+          description: 'Bad request (e.g., malformed board id).'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'The board_id must be a valid UUID.' }
+                type: object
         '403':
           description: 'Permission denied.'
           content:
@@ -345,13 +354,13 @@ paths:
                   message: { type: string, example: 'Board deleted successfully.' }
                 type: object
         '400':
-          description: 'Bad request (e.g., empty board id).'
+          description: 'Bad request (e.g., malformed board id).'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'The board_id cannot be empty.' }
+                  message: { type: string, example: 'The board_id must be a valid UUID.' }
                 type: object
         '403':
           description: 'Permission denied.'
@@ -498,6 +507,15 @@ paths:
                   status: { type: string, example: success }
                   message: { type: string, example: 'User deleted from the board successfully.' }
                 type: object
+        '400':
+          description: 'Bad request (e.g., malformed board id).'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'The board_id must be a valid UUID.' }
+                type: object
         '403':
           description: 'Permission denied.'
           content:
@@ -565,13 +583,13 @@ paths:
                   data: { type: array, items: { properties: { id: { type: string, format: uuid }, title: { type: string }, description: { type: string, nullable: true }, status: { type: string }, board_id: { type: string, format: uuid }, created_at: { type: string, format: date-time }, updated_at: { type: string, format: date-time } }, type: object } }
                 type: object
         '400':
-          description: 'Bad request (e.g., empty board id).'
+          description: 'Bad request (e.g., malformed board id).'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'The board_id cannot be empty.' }
+                  message: { type: string, example: 'The board_id must be a valid UUID.' }
                 type: object
         '403':
           description: 'Permission denied.'
@@ -829,13 +847,13 @@ paths:
                   data: { $ref: '#/components/schemas/Task' }
                 type: object
         '400':
-          description: 'Bad request (e.g., empty task id).'
+          description: 'Bad request (e.g., malformed task id).'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'The task_id cannot be empty.' }
+                  message: { type: string, example: 'The task_id must be a valid UUID.' }
                 type: object
         '403':
           description: 'Permission denied.'
@@ -893,13 +911,13 @@ paths:
                   message: { type: string, example: 'Task deleted successfully.' }
                 type: object
         '400':
-          description: 'Bad request (e.g., empty task id).'
+          description: 'Bad request (e.g., malformed task id).'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'The task_id cannot be empty.' }
+                  message: { type: string, example: 'The task_id must be a valid UUID.' }
                 type: object
         '403':
           description: 'Permission denied.'
@@ -1057,13 +1075,13 @@ paths:
                   message: { type: string, example: 'User removed from the task successfully.' }
                 type: object
         '400':
-          description: 'Bad request (e.g., empty task id).'
+          description: 'Bad request (e.g., malformed task id).'
           content:
             application/json:
               schema:
                 properties:
                   status: { type: string, example: error }
-                  message: { type: string, example: 'The task_id cannot be empty.' }
+                  message: { type: string, example: 'The task_id must be a valid UUID.' }
                 type: object
         '403':
           description: 'Permission denied.'

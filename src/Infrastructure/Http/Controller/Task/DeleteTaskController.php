@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\DeleteTaskUseCase;
+use App\Infrastructure\Http\Validator\RequestValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -41,11 +42,11 @@ final class DeleteTaskController
     )]
     #[OA\Response(
         response: 400,
-        description: 'Bad request (e.g., empty task id).',
+        description: 'Bad request (e.g., malformed task id).',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
-                new OA\Property(property: 'message', type: 'string', example: 'The task_id cannot be empty.')
+                new OA\Property(property: 'message', type: 'string', example: 'The task_id must be a valid UUID.')
             ]
         )
     )]
@@ -82,10 +83,9 @@ final class DeleteTaskController
     public function __invoke(Request $request, Response $response, array $args): Response
     {
         $jwt_payload = $request->getAttribute('jwt_payload');
-        $task_id = $args['id'];
 
         $this->use_case->execute(
-            task_id: $task_id,
+            task_id: RequestValidator::uuid($args['id'] ?? null, 'task_id'),
             requester_id: $jwt_payload->sub
         );
 

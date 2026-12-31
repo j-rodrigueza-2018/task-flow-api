@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\DeleteBoardUseCase;
+use App\Infrastructure\Http\Validator\RequestValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -41,11 +42,11 @@ final class DeleteBoardController
     )]
     #[OA\Response(
         response: 400,
-        description: 'Bad request (e.g., empty board id).',
+        description: 'Bad request (e.g., malformed board id).',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
-                new OA\Property(property: 'message', type: 'string', example: 'The board_id cannot be empty.')
+                new OA\Property(property: 'message', type: 'string', example: 'The board_id must be a valid UUID.')
             ]
         )
     )]
@@ -84,7 +85,7 @@ final class DeleteBoardController
         $jwt_payload = $request->getAttribute('jwt_payload');
 
         $this->use_case->execute(
-            board_id: strval($args['id'] ?? ''),
+            board_id: RequestValidator::uuid($args['id'] ?? null, 'board_id'),
             requester_id: strval($jwt_payload->sub)
         );
 

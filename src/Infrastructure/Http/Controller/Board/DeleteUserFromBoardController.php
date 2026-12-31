@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\DeleteUserFromBoardUseCase;
+use App\Infrastructure\Http\Validator\RequestValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -43,6 +44,16 @@ final class DeleteUserFromBoardController
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'success'),
                 new OA\Property(property: 'message', type: 'string', example: 'User deleted from the board successfully.')
+            ]
+        )
+    )]
+    #[OA\Response(
+        response: 400,
+        description: 'Bad request (e.g., malformed board id).',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'The board_id must be a valid UUID.')
             ]
         )
     )]
@@ -91,8 +102,8 @@ final class DeleteUserFromBoardController
         $jwt_payload = $request->getAttribute('jwt_payload');
 
         $this->use_case->execute(
-            board_id: strval($args['id'] ?? ''),
-            user_id: strval($args['user_id'] ?? ''),
+            board_id: RequestValidator::uuid($args['id'] ?? null, 'board_id'),
+            user_id: RequestValidator::uuid($args['user_id'] ?? null, 'user_id'),
             requester_id: strval($jwt_payload->sub)
         );
 

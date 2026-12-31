@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\UpdateBoardUseCase;
 use App\Domain\Entity\Board;
+use App\Infrastructure\Http\Validator\RequestValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -107,7 +108,7 @@ final class UpdateBoardController
         $request_data = (array) $request->getParsedBody();
 
         $board = $this->use_case->execute(
-            board_id: strval($args['id'] ?? ''),
+            board_id: RequestValidator::uuid($args['id'] ?? null, 'board_id'),
             requester_id: strval($jwt_payload->sub),
             name: array_key_exists('name', $request_data) ? strval($request_data['name']) : null,
             description: array_key_exists('description', $request_data) ? strval($request_data['description']) : null
