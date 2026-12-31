@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\CreateBoardUseCase;
 use App\Domain\Entity\Board;
+use App\Infrastructure\Http\Validator\StringValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -13,7 +14,8 @@ use OpenApi\Attributes as OA;
 final class CreateBoardController
 {
     public function __construct(
-        private readonly CreateBoardUseCase $use_case
+        private readonly CreateBoardUseCase $use_case,
+        private readonly StringValidator $string_validator
     ) {}
 
     #[OA\Post(
@@ -82,8 +84,8 @@ final class CreateBoardController
 
         $board = $this->use_case->execute(
             requester_id: strval($jwt_payload->sub),
-            name: strval($data['name'] ?? ''),
-            description: isset($data['description']) ? strval($data['description']) : null
+            name: $this->string_validator->validate($data['name'] ?? '', 'name'),
+            description: isset($data['description']) ? $this->string_validator->validate($data['description'], 'description') : null
         );
 
         $payload = json_encode([

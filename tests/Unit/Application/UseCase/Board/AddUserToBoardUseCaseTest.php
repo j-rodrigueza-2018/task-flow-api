@@ -7,6 +7,7 @@ namespace Tests\Unit\Application\UseCase\Board;
 use App\Application\UseCase\Board\AddUserToBoardUseCase;
 use App\Domain\Entity\Board;
 use App\Domain\Entity\BoardUser;
+use App\Domain\Entity\User;
 use App\Domain\Enum\BoardRole;
 use App\Domain\Exception\ConflictException;
 use App\Domain\Exception\ForbiddenException;
@@ -14,6 +15,7 @@ use App\Domain\Exception\NotFoundException;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
+use App\Domain\Repository\UserRepository;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,9 +34,12 @@ final class AddUserToBoardUseCaseTest extends TestCase
         $this->board_repository_mock = $this->createMock(BoardRepository::class);
         $this->board_user_repository_mock = $this->createMock(BoardUserRepository::class);
 
+        $now = new DateTimeImmutable();
+        $user = new User(uuid_create(UUID_TYPE_RANDOM), 'nickname', 'test@example.com', 'password_hash', $now, $now);
         $this->use_case = new AddUserToBoardUseCase(
             $this->board_repository_mock,
-            $this->board_user_repository_mock
+            $this->board_user_repository_mock,
+            $this->createConfiguredStub(UserRepository::class, ['findById' => $user])
         );
     }
 

@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Http;
 
+use App\Domain\Repository\UserRepository;
+use RuntimeException;
+
 final class ErrorResponseTest extends HttpTestCase
 {
     public function testItLogsUnexpectedErrorsWithoutShowingTheirDetails(): void
     {
         $this->expectErrorLog();
 
-        $response = $this->request('POST', '/api/login', ['email' => ['not a string'], 'password' => 'password']);
+        $user_repository = $this->createStub(UserRepository::class);
+        $user_repository->method('findByEmail')->willThrowException(new RuntimeException('Internal details.'));
+        $this->container->set(UserRepository::class, $user_repository);
+
+        $response = $this->request('POST', '/api/login', ['email' => 'test@example.com', 'password' => 'password']);
 
         $this->assertError(500, 'Internal server error.', $response);
     }

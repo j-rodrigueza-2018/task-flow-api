@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\User;
 
 use App\Application\UseCase\User\LoginUserUseCase;
+use App\Infrastructure\Http\Validator\StringValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -12,7 +13,8 @@ use OpenApi\Attributes as OA;
 final class LoginUserController
 {
     public function __construct(
-        private readonly LoginUserUseCase $use_case
+        private readonly LoginUserUseCase $use_case,
+        private readonly StringValidator $string_validator
     ) {}
 
     #[OA\Post(
@@ -43,6 +45,16 @@ final class LoginUserController
         )
     )]
     #[OA\Response(
+        response: 400,
+        description: 'Validation error (e.g., the email is not a string).',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'The email must be a string.')
+            ]
+        )
+    )]
+    #[OA\Response(
         response: 401,
         description: 'Unauthorized (invalid credentials).',
         content: new OA\JsonContent(
@@ -56,8 +68,8 @@ final class LoginUserController
     {
         $request_data = $request->getParsedBody();
 
-        $email = $request_data['email'] ?? '';
-        $password = $request_data['password'] ?? '';
+        $email = $this->string_validator->validate($request_data['email'] ?? '', 'email');
+        $password = $this->string_validator->validate($request_data['password'] ?? '', 'password');
 
         $token = $this->use_case->execute($email, $password);
         $response->getBody()->write(

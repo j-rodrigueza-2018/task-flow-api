@@ -8,6 +8,7 @@ use App\Application\UseCase\Board\AddUserToBoardUseCase;
 use App\Domain\Entity\BoardUser;
 use App\Domain\Enum\BoardRole;
 use App\Domain\Exception\ValidationException;
+use App\Infrastructure\Http\Validator\StringValidator;
 use App\Infrastructure\Http\Validator\UuidValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -17,6 +18,7 @@ final class AddUserToBoardController
 {
     public function __construct(
         private readonly AddUserToBoardUseCase $use_case,
+        private readonly StringValidator $string_validator,
         private readonly UuidValidator $uuid_validator
     ) {}
 
@@ -89,7 +91,7 @@ final class AddUserToBoardController
     )]
     #[OA\Response(
         response: 404,
-        description: 'Board not found.',
+        description: 'Board or user not found.',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),
@@ -122,7 +124,12 @@ final class AddUserToBoardController
         $jwt_payload = $request->getAttribute('jwt_payload');
         $request_data = (array) $request->getParsedBody();
 
-        $board_role = BoardRole::tryFrom(strval($request_data['role'] ?? ''));
+        $board_role = BoardRole::tryFrom(
+            $this->string_validator->validate(
+                $request_data['role'] ?? '',
+                'role'
+            )
+        );
         if ($board_role === null) {
             throw new ValidationException('Invalid role provided. Please check the accepted roles.');
         }

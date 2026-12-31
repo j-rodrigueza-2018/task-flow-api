@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\UpdateBoardUseCase;
 use App\Domain\Entity\Board;
+use App\Infrastructure\Http\Validator\StringValidator;
 use App\Infrastructure\Http\Validator\UuidValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -15,6 +16,7 @@ final class UpdateBoardController
 {
     public function __construct(
         private readonly UpdateBoardUseCase $use_case,
+        private readonly StringValidator $string_validator,
         private readonly UuidValidator $uuid_validator
     ) {}
 
@@ -111,8 +113,8 @@ final class UpdateBoardController
         $board = $this->use_case->execute(
             board_id: $this->uuid_validator->validate($args['id'] ?? null, 'board_id'),
             requester_id: strval($jwt_payload->sub),
-            name: array_key_exists('name', $request_data) ? strval($request_data['name']) : null,
-            description: array_key_exists('description', $request_data) ? strval($request_data['description']) : null
+            name: array_key_exists('name', $request_data) ? $this->string_validator->validate($request_data['name'] ?? '', 'name') : null,
+            description: array_key_exists('description', $request_data) ? $this->string_validator->validate($request_data['description'] ?? '', 'description') : null
         );
 
         $payload = json_encode([

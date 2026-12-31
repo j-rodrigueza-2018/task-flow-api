@@ -66,6 +66,13 @@ final class BoardTest extends HttpTestCase
         $this->assertError(400, 'The board_id must be a valid UUID.', $response);
     }
 
+    public function testItDoesNotAddMissingUsers(): void
+    {
+        $body = ['user_id' => uuid_create(UUID_TYPE_RANDOM), 'role' => 'member'];
+
+        $this->assertError(404, 'User not found.', $this->boardRequest($this->owner, $this->board->getId(), 'POST', '/users', $body));
+    }
+
     public function testItRejectsMalformedUserIds(): void
     {
         $message = 'The user_id must be a valid UUID.';

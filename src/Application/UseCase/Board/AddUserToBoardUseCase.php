@@ -12,13 +12,15 @@ use App\Domain\Exception\NotFoundException;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
+use App\Domain\Repository\UserRepository;
 use DateTimeImmutable;
 
 final class AddUserToBoardUseCase
 {
     public function __construct(
         private readonly BoardRepository $board_repository,
-        private readonly BoardUserRepository $board_user_repository
+        private readonly BoardUserRepository $board_user_repository,
+        private readonly UserRepository $user_repository
     ) {}
 
     public function execute(string $board_id, string $user_id, BoardRole $board_role, string $requester_id): BoardUser
@@ -51,6 +53,10 @@ final class AddUserToBoardUseCase
 
         if (!$requester_user->getRole()->canManageMember($board_role)) {
             throw new ForbiddenException('Requester does not have permission to assign this role.');
+        }
+
+        if (!$this->user_repository->findById($user_id)) {
+            throw new NotFoundException('User not found.');
         }
 
         $existing_member = $this->board_user_repository->findByBoardAndUser($board_id, $user_id);

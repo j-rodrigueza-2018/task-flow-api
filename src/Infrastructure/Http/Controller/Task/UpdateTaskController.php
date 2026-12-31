@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\UpdateTaskUseCase;
 use App\Domain\Entity\Task;
+use App\Infrastructure\Http\Validator\StringValidator;
 use App\Infrastructure\Http\Validator\UuidValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -15,6 +16,7 @@ final class UpdateTaskController
 {
     public function __construct(
         private readonly UpdateTaskUseCase $use_case,
+        private readonly StringValidator $string_validator,
         private readonly UuidValidator $uuid_validator
     ) {}
 
@@ -125,9 +127,9 @@ final class UpdateTaskController
         $task = $this->use_case->execute(
             task_id: $this->uuid_validator->validate($args['id'] ?? null, 'task_id'),
             requester_id: $jwt_payload->sub,
-            title: $request_data['title'] ?? null,
-            description: $request_data['description'] ?? null,
-            status: $request_data['status'] ?? null,
+            title: isset($request_data['title']) ? $this->string_validator->validate($request_data['title'], 'title') : null,
+            description: isset($request_data['description']) ? $this->string_validator->validate($request_data['description'], 'description') : null,
+            status: isset($request_data['status']) ? $this->string_validator->validate($request_data['status'], 'status') : null,
             board_id: isset($request_data['board_id']) ? $this->uuid_validator->validate($request_data['board_id'], 'board_id') : null
         );
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\User;
 
 use App\Application\UseCase\User\RegisterUserUseCase;
+use App\Infrastructure\Http\Validator\StringValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -12,7 +13,8 @@ use OpenApi\Attributes as OA;
 final class RegisterUserController
 {
     public function __construct(
-        private readonly RegisterUserUseCase $use_case
+        private readonly RegisterUserUseCase $use_case,
+        private readonly StringValidator $string_validator
     ) {}
 
     #[OA\Post(
@@ -66,9 +68,9 @@ final class RegisterUserController
     {
         $request_data = $request->getParsedBody();
 
-        $nickname = $request_data['nickname'] ?? '';
-        $email = $request_data['email'] ?? '';
-        $password = $request_data['password'] ?? '';
+        $nickname = $this->string_validator->validate($request_data['nickname'] ?? '', 'nickname');
+        $email = $this->string_validator->validate($request_data['email'] ?? '', 'email');
+        $password = $this->string_validator->validate($request_data['password'] ?? '', 'password');
 
         $this->use_case->execute($nickname, $email, $password);
         $response->getBody()->write(

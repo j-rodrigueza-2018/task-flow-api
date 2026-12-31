@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\CreateTaskUseCase;
 use App\Domain\Entity\Task;
+use App\Infrastructure\Http\Validator\StringValidator;
 use App\Infrastructure\Http\Validator\UuidValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -15,6 +16,7 @@ final class CreateTaskController
 {
     public function __construct(
         private readonly CreateTaskUseCase $use_case,
+        private readonly StringValidator $string_validator,
         private readonly UuidValidator $uuid_validator
     ) {}
 
@@ -113,8 +115,8 @@ final class CreateTaskController
         $task = $this->use_case->execute(
             user_id: $jwt_payload->sub ?? '',
             board_id: $this->uuid_validator->validate($data['board_id'] ?? null, 'board_id'),
-            title: $data['title'] ?? '',
-            description: $data['description'] ?? null
+            title: $this->string_validator->validate($data['title'] ?? '', 'title'),
+            description: isset($data['description']) ? $this->string_validator->validate($data['description'], 'description') : null
         );
 
         $payload = json_encode([
