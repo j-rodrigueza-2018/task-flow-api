@@ -30,7 +30,7 @@ final class RegisterUserController
             properties: [
                 new OA\Property(property: 'nickname', type: 'string', example: 'johndoe', description: 'The desired nickname (4-20 chars).'),
                 new OA\Property(property: 'email', type: 'string', format: 'email', example: 'john.doe@example.com', description: 'A valid email address.'),
-                new OA\Property(property: 'password', type: 'string', format: 'password', example: 'SuperSecret123!', description: 'The user password (min 8 chars).')
+                new OA\Property(property: 'password', type: 'string', format: 'password', example: 'SuperSecret123!', description: 'The user password (min 8 chars, max 72 bytes in UTF-8).')
             ]
         )
     )]
@@ -46,7 +46,7 @@ final class RegisterUserController
     )]
     #[OA\Response(
         response: 400,
-        description: 'Validation error (e.g., short password or invalid email format).',
+        description: 'Validation error (e.g., password too short or too long, or invalid email format).',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),

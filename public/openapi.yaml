@@ -1203,7 +1203,7 @@ paths:
                   format: email
                   example: john.doe@example.com
                 password:
-                  description: 'The user password (min 8 chars).'
+                  description: 'The user password (min 8 chars, max 72 bytes in UTF-8).'
                   type: string
                   format: password
                   example: SuperSecret123!
@@ -1219,7 +1219,7 @@ paths:
                   message: { type: string, example: 'User registered successfully.' }
                 type: object
         '400':
-          description: 'Validation error (e.g., short password or invalid email format).'
+          description: 'Validation error (e.g., password too short or too long, or invalid email format).'
           content:
             application/json:
               schema:

@@ -11,6 +11,9 @@ use App\Domain\Repository\UserRepository;
 
 final class RegisterUserUseCase
 {
+    // In bytes: bcrypt ignores the rest of a longer password
+    private const int MAX_PASSWORD_BYTES = 72;
+
     public function __construct(
         private readonly UserRepository $userRepository
     ) {}
@@ -19,6 +22,10 @@ final class RegisterUserUseCase
     {
         if (mb_strlen($password) < 8) {
             throw new ValidationException('The password must be at least 8 characters long.');
+        }
+
+        if (strlen($password) > self::MAX_PASSWORD_BYTES) {
+            throw new ValidationException('The password must not be longer than 72 bytes.');
         }
 
         $existing_user = $this->userRepository->findByEmail($email);

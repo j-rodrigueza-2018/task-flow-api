@@ -11,6 +11,7 @@ use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\UserRepository;
 use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -39,6 +40,36 @@ final class RegisterUserUseCaseTest extends TestCase
         } catch (ValidationException $exception) {
             $this->assertEquals('The password must be at least 8 characters long.', $exception->getMessage());
         }
+    }
+
+    #[DataProvider('tooLongPasswords')]
+    public function testItThrowsExceptionIfPasswordIsTooLong(string $password): void
+    {
+        $this->user_repository_mock
+            ->expects($this->never())
+            ->method('save');
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessageIs('The password must not be longer than 72 bytes.');
+
+        $this->use_case->execute('nickname', 'test@example.com', $password);
+    }
+
+    public static function tooLongPasswords(): array
+    {
+        return [
+            '73 characters of one byte' => [str_repeat('a', 73)],
+            '37 characters of two bytes' => [str_repeat('ñ', 37)]
+        ];
+    }
+
+    public function testItAcceptsAPasswordOf72Bytes(): void
+    {
+        $this->user_repository_mock
+            ->expects($this->once())
+            ->method('save');
+
+        $this->use_case->execute('nickname', 'test@example.com', str_repeat('ñ', 36));
     }
 
     public function testItThrowsExceptionIfEmailAlreadyExists(): void
