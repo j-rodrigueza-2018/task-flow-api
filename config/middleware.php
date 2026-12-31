@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Infrastructure\Http\JsonErrorHandler;
+use App\Infrastructure\Http\Handler\JsonErrorHandler;
 use App\Infrastructure\Http\Middleware\CorsMiddleware;
 use Slim\App;
 

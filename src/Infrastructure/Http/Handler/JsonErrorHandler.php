@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http;
+namespace App\Infrastructure\Http\Handler;
 
 use App\Domain\Exception\ConflictException;
 use App\Domain\Exception\ForbiddenException;
