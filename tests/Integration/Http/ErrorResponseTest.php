@@ -22,6 +22,20 @@ final class ErrorResponseTest extends HttpTestCase
         $this->assertError(500, 'Internal server error.', $response);
     }
 
+    public function testItDoesNotServeRequestsWithAnUnsafeJwtSecret(): void
+    {
+        $this->expectErrorLog();
+
+        $secret = getenv('JWT_SECRET');
+        putenv('JWT_SECRET=too_short');
+
+        try {
+            $this->assertError(500, 'Internal server error.', $this->request('GET', '/api/health'));
+        } finally {
+            putenv("JWT_SECRET={$secret}");
+        }
+    }
+
     public function testItRejectsInvalidData(): void
     {
         $response = $this->request('POST', '/api/users', [

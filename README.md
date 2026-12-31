@@ -67,7 +67,7 @@ cd task-flow-api
 ```bash
 cp .env.example .env
 ```
-*Update the `.env` file with your desired database credentials and a secure `JWT_SECRET`.*
+*Update the `.env` file with your desired database credentials and a secure `JWT_SECRET` (at least 32 bytes). You can generate one with `openssl rand -hex 32`. The API answers every request with a 500 error until you change the example value.*
 
 **3. Build and spin up the containers**
 ```bash

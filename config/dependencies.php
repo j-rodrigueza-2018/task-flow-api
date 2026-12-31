@@ -15,8 +15,10 @@ use App\Infrastructure\Persistence\PostgresBoardUserRepository;
 use App\Infrastructure\Persistence\PostgresTaskRepository;
 use App\Infrastructure\Persistence\PostgresTaskUserRepository;
 use App\Infrastructure\Persistence\PostgresUserRepository;
+use App\Infrastructure\Security\JwtSecretValidator;
 
 use function DI\autowire;
+use function DI\get;
 
 return [
     PDO::class => function () {
@@ -41,9 +43,11 @@ return [
     BoardRepository::class => autowire(PostgresBoardRepository::class),
     BoardUserRepository::class => autowire(PostgresBoardUserRepository::class),
 
+    'jwt_secret' => fn(JwtSecretValidator $validator) => $validator->validate(getenv('JWT_SECRET')),
+
     AuthMiddleware::class => autowire()->constructorParameter(
         'jwt_secret',
-        getenv('JWT_SECRET')
+        get('jwt_secret')
     ),
 
     CorsMiddleware::class => autowire()->constructorParameter(
@@ -53,6 +57,6 @@ return [
 
     LoginUserUseCase::class => autowire()->constructorParameter(
         'jwt_secret',
-        getenv('JWT_SECRET')
+        get('jwt_secret')
     )
 ];
