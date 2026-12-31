@@ -18,7 +18,14 @@ final class LoginUserUseCase
     public function execute(string $email, string $password): string {
         $user = $this->user_repository->findByEmail($email);
 
-        if ($user === null || !password_verify($password, $user->getPasswordHash())) {
+        if ($user === null) {
+            // Takes as long as checking a password, so the response time does not reveal which emails are registered
+            password_hash($password, PASSWORD_BCRYPT);
+
+            throw new InvalidCredentialsException('Invalid email or password.');
+        }
+
+        if (!password_verify($password, $user->getPasswordHash())) {
             throw new InvalidCredentialsException('Invalid email or password.');
         }
 

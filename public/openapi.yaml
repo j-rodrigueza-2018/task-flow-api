@@ -1167,6 +1167,15 @@ paths:
                   status: { type: string, example: error }
                   message: { type: string, example: 'Invalid email or password.' }
                 type: object
+        '429':
+          description: 'Too many requests from the same IP address.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Too many requests. Please try again later.' }
+                type: object
   /api/users:
     post:
       tags:
@@ -1226,6 +1235,15 @@ paths:
                 properties:
                   status: { type: string, example: error }
                   message: { type: string, example: 'A user with this email already exists.' }
+                type: object
+        '429':
+          description: 'Too many requests from the same IP address.'
+          content:
+            application/json:
+              schema:
+                properties:
+                  status: { type: string, example: error }
+                  message: { type: string, example: 'Too many requests. Please try again later.' }
                 type: object
 components:
   schemas:

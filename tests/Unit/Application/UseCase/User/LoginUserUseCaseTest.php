@@ -44,6 +44,27 @@ final class LoginUserUseCaseTest extends TestCase
         }
     }
 
+    public function testTheResponseTimeDoesNotRevealIfTheEmailIsRegistered(): void
+    {
+        $this->user_repository_mock
+            ->expects($this->once())
+            ->method('findByEmail')
+            ->willReturn(null);
+
+        $start = hrtime(true);
+        password_hash('password123', PASSWORD_BCRYPT);
+        $hash_time = hrtime(true) - $start;
+
+        $start = hrtime(true);
+        try {
+            $this->use_case->execute('test@example.com', 'password123');
+            $this->fail('Expected InvalidCredentialsException was not thrown.');
+        } catch (InvalidCredentialsException) {
+            // Without the hash it would be thousands of times faster, so a wide margin is enough
+            $this->assertGreaterThan($hash_time / 10, hrtime(true) - $start);
+        }
+    }
+
     public function testItThrowsExceptionIfPasswordIsIncorrect(): void
     {
         $dummy_user = new User(

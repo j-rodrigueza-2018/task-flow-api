@@ -64,6 +64,16 @@ final class LoginUserController
             ]
         )
     )]
+    #[OA\Response(
+        response: 429,
+        description: 'Too many requests from the same IP address.',
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: 'status', type: 'string', example: 'error'),
+                new OA\Property(property: 'message', type: 'string', example: 'Too many requests. Please try again later.')
+            ]
+        )
+    )]
     public function __invoke(Request $request, Response $response): Response
     {
         $request_data = $request->getParsedBody();
