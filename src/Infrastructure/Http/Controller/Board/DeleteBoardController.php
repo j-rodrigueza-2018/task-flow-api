@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\DeleteBoardUseCase;
-use App\Infrastructure\Http\Validator\RequestValidator;
+use App\Infrastructure\Http\Validator\UuidValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -13,7 +13,8 @@ use OpenApi\Attributes as OA;
 final class DeleteBoardController
 {
     public function __construct(
-        private readonly DeleteBoardUseCase $use_case
+        private readonly DeleteBoardUseCase $use_case,
+        private readonly UuidValidator $uuid_validator
     ) {}
 
     #[OA\Delete(
@@ -85,7 +86,7 @@ final class DeleteBoardController
         $jwt_payload = $request->getAttribute('jwt_payload');
 
         $this->use_case->execute(
-            board_id: RequestValidator::uuid($args['id'] ?? null, 'board_id'),
+            board_id: $this->uuid_validator->validate($args['id'] ?? null, 'board_id'),
             requester_id: strval($jwt_payload->sub)
         );
 

@@ -6,7 +6,7 @@ namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\AddUserToTaskUseCase;
 use App\Domain\Entity\TaskUser;
-use App\Infrastructure\Http\Validator\RequestValidator;
+use App\Infrastructure\Http\Validator\UuidValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -14,7 +14,8 @@ use OpenApi\Attributes as OA;
 final class AddUserToTaskController
 {
     public function __construct(
-        private readonly AddUserToTaskUseCase $use_case
+        private readonly AddUserToTaskUseCase $use_case,
+        private readonly UuidValidator $uuid_validator
     ) {}
 
     #[OA\Post(
@@ -113,8 +114,8 @@ final class AddUserToTaskController
         $request_data = (array) $request->getParsedBody();
 
         $task_user = $this->use_case->execute(
-            task_id: RequestValidator::uuid($args['id'] ?? null, 'task_id'),
-            user_id: RequestValidator::uuid($request_data['user_id'] ?? null, 'user_id'),
+            task_id: $this->uuid_validator->validate($args['id'] ?? null, 'task_id'),
+            user_id: $this->uuid_validator->validate($request_data['user_id'] ?? null, 'user_id'),
             requester_id: $jwt_payload->sub
         );
 

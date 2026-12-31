@@ -6,10 +6,7 @@ namespace App\Infrastructure\Http\Validator;
 
 use App\Domain\Exception\ValidationException;
 
-/**
- * Validates the values that arrive in a request before they reach the use cases.
- */
-final class RequestValidator
+final class UuidValidator
 {
     private const UUID_LENGTH = 36;
 
@@ -23,7 +20,7 @@ final class RequestValidator
      *
      * @throws ValidationException If the value is empty or is not a valid UUID.
      */
-    public static function uuid(mixed $value, string $name): string
+    public function validate(mixed $value, string $name): string
     {
         if ($value === null || $value === '') {
             throw new ValidationException("The {$name} cannot be empty.");

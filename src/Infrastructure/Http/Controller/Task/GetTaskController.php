@@ -6,7 +6,7 @@ namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\GetTaskUseCase;
 use App\Domain\Entity\Task;
-use App\Infrastructure\Http\Validator\RequestValidator;
+use App\Infrastructure\Http\Validator\UuidValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -14,7 +14,8 @@ use OpenApi\Attributes as OA;
 final class GetTaskController
 {
     public function __construct(
-        private readonly GetTaskUseCase $use_case
+        private readonly GetTaskUseCase $use_case,
+        private readonly UuidValidator $uuid_validator
     ) {}
 
     #[OA\Get(
@@ -86,7 +87,7 @@ final class GetTaskController
         $jwt_payload = $request->getAttribute('jwt_payload');
 
         $task = $this->use_case->execute(
-            task_id: RequestValidator::uuid($args['id'] ?? null, 'task_id'),
+            task_id: $this->uuid_validator->validate($args['id'] ?? null, 'task_id'),
             requester_id: strval($jwt_payload->sub)
         );
 

@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace Tests\Unit\Infrastructure\Http\Validator;
 
 use App\Domain\Exception\ValidationException;
-use App\Infrastructure\Http\Validator\RequestValidator;
+use App\Infrastructure\Http\Validator\UuidValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class RequestValidatorTest extends TestCase
+final class UuidValidatorTest extends TestCase
 {
     private const UUID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
 
     public function testItReturnsTheUuidInLowercase(): void
     {
-        $this->assertSame(self::UUID, RequestValidator::uuid(self::UUID, 'board_id'));
-        $this->assertSame(self::UUID, RequestValidator::uuid(strtoupper(self::UUID), 'board_id'));
+        $this->assertSame(self::UUID, new UuidValidator()->validate(self::UUID, 'board_id'));
+        $this->assertSame(self::UUID, new UuidValidator()->validate(strtoupper(self::UUID), 'board_id'));
     }
 
     public static function emptyValues(): array
@@ -30,7 +30,7 @@ final class RequestValidatorTest extends TestCase
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessageIs('The board_id cannot be empty.');
 
-        RequestValidator::uuid($value, 'board_id');
+        new UuidValidator()->validate($value, 'board_id');
     }
 
     public static function malformedValues(): array
@@ -52,6 +52,6 @@ final class RequestValidatorTest extends TestCase
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessageIs('The board_id must be a valid UUID.');
 
-        RequestValidator::uuid($value, 'board_id');
+        new UuidValidator()->validate($value, 'board_id');
     }
 }

@@ -6,7 +6,7 @@ namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\UpdateTaskUseCase;
 use App\Domain\Entity\Task;
-use App\Infrastructure\Http\Validator\RequestValidator;
+use App\Infrastructure\Http\Validator\UuidValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -14,7 +14,8 @@ use OpenApi\Attributes as OA;
 final class UpdateTaskController
 {
     public function __construct(
-        private readonly UpdateTaskUseCase $use_case
+        private readonly UpdateTaskUseCase $use_case,
+        private readonly UuidValidator $uuid_validator
     ) {}
 
     #[OA\Patch(
@@ -122,12 +123,12 @@ final class UpdateTaskController
 
         $request_data = (array) $request->getParsedBody();
         $task = $this->use_case->execute(
-            task_id: RequestValidator::uuid($args['id'] ?? null, 'task_id'),
+            task_id: $this->uuid_validator->validate($args['id'] ?? null, 'task_id'),
             requester_id: $jwt_payload->sub,
             title: $request_data['title'] ?? null,
             description: $request_data['description'] ?? null,
             status: $request_data['status'] ?? null,
-            board_id: isset($request_data['board_id']) ? RequestValidator::uuid($request_data['board_id'], 'board_id') : null
+            board_id: isset($request_data['board_id']) ? $this->uuid_validator->validate($request_data['board_id'], 'board_id') : null
         );
 
         $payload = json_encode([

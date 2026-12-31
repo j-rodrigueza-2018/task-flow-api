@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\Board;
 
 use App\Application\UseCase\Board\GetBoardTasksUseCase;
-use App\Infrastructure\Http\Validator\RequestValidator;
+use App\Infrastructure\Http\Validator\UuidValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -13,7 +13,8 @@ use OpenApi\Attributes as OA;
 final class GetBoardTasksController
 {
     public function __construct(
-        private readonly GetBoardTasksUseCase $use_case
+        private readonly GetBoardTasksUseCase $use_case,
+        private readonly UuidValidator $uuid_validator
     ) {}
 
     #[OA\Get(
@@ -100,7 +101,7 @@ final class GetBoardTasksController
         $jwt_payload = $request->getAttribute('jwt_payload');
 
         $tasks = $this->use_case->execute(
-            board_id: RequestValidator::uuid($args['id'] ?? null, 'board_id'),
+            board_id: $this->uuid_validator->validate($args['id'] ?? null, 'board_id'),
             requester_id: strval($jwt_payload->sub)
         );
 

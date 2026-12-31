@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Controller\Task;
 
 use App\Application\UseCase\Task\DeleteTaskUseCase;
-use App\Infrastructure\Http\Validator\RequestValidator;
+use App\Infrastructure\Http\Validator\UuidValidator;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use OpenApi\Attributes as OA;
@@ -13,7 +13,8 @@ use OpenApi\Attributes as OA;
 final class DeleteTaskController
 {
     public function __construct(
-        private readonly DeleteTaskUseCase $use_case
+        private readonly DeleteTaskUseCase $use_case,
+        private readonly UuidValidator $uuid_validator
     ) {}
 
     #[OA\Delete(
@@ -85,7 +86,7 @@ final class DeleteTaskController
         $jwt_payload = $request->getAttribute('jwt_payload');
 
         $this->use_case->execute(
-            task_id: RequestValidator::uuid($args['id'] ?? null, 'task_id'),
+            task_id: $this->uuid_validator->validate($args['id'] ?? null, 'task_id'),
             requester_id: $jwt_payload->sub
         );
 
