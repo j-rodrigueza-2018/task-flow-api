@@ -24,6 +24,16 @@ final class RegisterUserTest extends HttpTestCase
         );
     }
 
+    public function testItTreatsEmailsAsCaseInsensitive(): void
+    {
+        $this->assertSame(201, $this->request('POST', '/api/users', self::USER)->getStatusCode());
+
+        $other_case = ['email' => 'Test@Example.com'] + self::USER;
+
+        $this->assertSame(409, $this->request('POST', '/api/users', $other_case)->getStatusCode());
+        $this->assertSame(200, $this->request('POST', '/api/login', $other_case)->getStatusCode());
+    }
+
     public function testItDoesNotShowDatabaseErrors(): void
     {
         $this->expectErrorLog();

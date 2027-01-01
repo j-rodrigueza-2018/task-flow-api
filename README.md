@@ -42,7 +42,7 @@ It provides complete management for Users, Boards and Tasks, including role-base
 ├── public/                     # Web server root (index.php) and Swagger UI
 ├── src/                        # Core application code
 │   ├── Application/            # Use Cases (orchestration)
-│   ├── Domain/                 # Entities, Enums, and Repository Interfaces
+│   ├── Domain/                 # Entities, Value Objects, Enums, and Repository Interfaces
 │   └── Infrastructure/         # Controllers, Persistence (PDO), Middlewares
 ├── tests/                      # PHPUnit test suites (Unit/Integration)
 ├── .env.example                # Environment variables template

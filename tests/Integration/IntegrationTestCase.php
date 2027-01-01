@@ -10,6 +10,7 @@ use App\Domain\Entity\Task;
 use App\Domain\Entity\TaskUser;
 use App\Domain\Entity\User;
 use App\Domain\Enum\BoardRole;
+use App\Domain\ValueObject\Email;
 use App\Infrastructure\Persistence\Migration\MigrationRunner;
 use App\Infrastructure\Persistence\PostgresBoardRepository;
 use App\Infrastructure\Persistence\PostgresBoardUserRepository;
@@ -43,7 +44,7 @@ abstract class IntegrationTestCase extends TestCase
     {
         $id = uuid_create(UUID_TYPE_RANDOM);
         $now = new DateTimeImmutable();
-        $user = new User($id, 'nickname', "{$id}@example.com", 'password_hash', $now, $now);
+        $user = new User($id, 'nickname', new Email("{$id}@example.com"), 'password_hash', $now, $now);
 
         new PostgresUserRepository($this->pdo)->save($user);
 

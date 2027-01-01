@@ -6,6 +6,7 @@ namespace Tests\Unit\Domain\Entity;
 
 use App\Domain\Entity\User;
 use App\Domain\Exception\ValidationException;
+use App\Domain\ValueObject\Email;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +30,6 @@ final class UserTest extends TestCase
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessageIs('The nickname cannot be empty.');
 
-        new User(uuid_create(UUID_TYPE_RANDOM), $nickname, 'test@example.com', 'password_hash', $now, $now);
+        new User(uuid_create(UUID_TYPE_RANDOM), $nickname, new Email('test@example.com'), 'password_hash', $now, $now);
     }
 }

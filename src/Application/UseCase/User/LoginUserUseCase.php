@@ -6,6 +6,7 @@ namespace App\Application\UseCase\User;
 
 use App\Domain\Exception\InvalidCredentialsException;
 use App\Domain\Repository\UserRepository;
+use App\Domain\ValueObject\Email;
 use Firebase\JWT\JWT;
 
 final class LoginUserUseCase
@@ -16,7 +17,7 @@ final class LoginUserUseCase
     ) {}
 
     public function execute(string $email, string $password): string {
-        $user = $this->user_repository->findByEmail($email);
+        $user = $this->user_repository->findByEmail(new Email($email));
 
         if ($user === null) {
             // Takes as long as checking a password, so the response time does not reveal which emails are registered
@@ -34,7 +35,7 @@ final class LoginUserUseCase
 
         $payload = [
             'sub' => $user->getId(),
-            'email' => $user->getEmail(),
+            'email' => $user->getEmail()->getValue(),
             'iat' => $issued_at,
             'exp' => $expiration_time
         ];

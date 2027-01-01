@@ -9,6 +9,7 @@ use App\Domain\Entity\User;
 use App\Domain\Exception\ConflictException;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\UserRepository;
+use App\Domain\ValueObject\Email;
 use Override;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -77,7 +78,7 @@ final class RegisterUserUseCaseTest extends TestCase
         $dummy_user = new User(
             id: uuid_create(UUID_TYPE_RANDOM),
             nickname: 'nickname',
-            email: 'test@example.com',
+            email: new Email('test@example.com'),
             password_hash: 'hash_password',
             created_at: new \DateTimeImmutable(),
             updated_at: new \DateTimeImmutable()
@@ -86,7 +87,7 @@ final class RegisterUserUseCaseTest extends TestCase
         $this->user_repository_mock
             ->expects($this->once())
             ->method('findByEmail')
-            ->with('test@example.com')
+            ->with(new Email('test@example.com'))
             ->willReturn($dummy_user);
 
         try {
@@ -102,7 +103,7 @@ final class RegisterUserUseCaseTest extends TestCase
         $this->user_repository_mock
             ->expects($this->once())
             ->method('findByEmail')
-            ->with('test@example.com')
+            ->with(new Email('test@example.com'))
             ->willReturn(null);
 
         $this->user_repository_mock

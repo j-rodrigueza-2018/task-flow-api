@@ -46,7 +46,7 @@ final class LoginUserController
     )]
     #[OA\Response(
         response: 400,
-        description: 'Validation error (e.g., the email is not a string).',
+        description: 'Validation error (e.g., the email is not a string or its format is not valid).',
         content: new OA\JsonContent(
             properties: [
                 new OA\Property(property: 'status', type: 'string', example: 'error'),

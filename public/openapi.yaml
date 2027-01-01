@@ -1150,7 +1150,7 @@ paths:
                   token: { type: string, example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9... }
                 type: object
         '400':
-          description: 'Validation error (e.g., the email is not a string).'
+          description: 'Validation error (e.g., the email is not a string or its format is not valid).'
           content:
             application/json:
               schema:
@@ -1198,7 +1198,7 @@ paths:
                   type: string
                   example: johndoe
                 email:
-                  description: 'A valid email address.'
+                  description: 'A valid email address. It is case insensitive and stored in lowercase.'
                   type: string
                   format: email
                   example: john.doe@example.com
@@ -1404,7 +1404,7 @@ components:
           type: string
           example: johndoe
         email:
-          description: 'The user email address.'
+          description: 'The user email address, always in lowercase.'
           type: string
           format: email
           example: john.doe@example.com

@@ -8,6 +8,7 @@ use App\Domain\Entity\User;
 use App\Domain\Exception\ConflictException;
 use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\UserRepository;
+use App\Domain\ValueObject\Email;
 
 final class RegisterUserUseCase
 {
@@ -28,7 +29,9 @@ final class RegisterUserUseCase
             throw new ValidationException('The password must not be longer than 72 bytes.');
         }
 
-        $existing_user = $this->userRepository->findByEmail($email);
+        $user_email = new Email($email);
+
+        $existing_user = $this->userRepository->findByEmail($user_email);
         if ($existing_user !== null) {
             throw new ConflictException('A user with this email already exists.');
         }
@@ -40,7 +43,7 @@ final class RegisterUserUseCase
         $user = new User(
             $id,
             $nickname,
-            $email,
+            $user_email,
             $password_hash,
             $current_date,
             $current_date

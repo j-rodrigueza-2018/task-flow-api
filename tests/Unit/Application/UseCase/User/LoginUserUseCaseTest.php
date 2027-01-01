@@ -8,6 +8,7 @@ use App\Application\UseCase\User\LoginUserUseCase;
 use App\Domain\Entity\User;
 use App\Domain\Exception\InvalidCredentialsException;
 use App\Domain\Repository\UserRepository;
+use App\Domain\ValueObject\Email;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -33,7 +34,7 @@ final class LoginUserUseCaseTest extends TestCase
         $this->user_repository_mock
             ->expects($this->once())
             ->method('findByEmail')
-            ->with('test@example.com')
+            ->with(new Email('test@example.com'))
             ->willReturn(null);
 
         try {
@@ -70,7 +71,7 @@ final class LoginUserUseCaseTest extends TestCase
         $dummy_user = new User(
             id: uuid_create(UUID_TYPE_RANDOM),
             nickname: 'nickname',
-            email: 'test@example.com',
+            email: new Email('test@example.com'),
             password_hash: password_hash('correct_password', PASSWORD_BCRYPT),
             created_at: new DateTimeImmutable(),
             updated_at: new DateTimeImmutable()
@@ -79,7 +80,7 @@ final class LoginUserUseCaseTest extends TestCase
         $this->user_repository_mock
             ->expects($this->once())
             ->method('findByEmail')
-            ->with('test@example.com')
+            ->with(new Email('test@example.com'))
             ->willReturn($dummy_user);
 
         try {
@@ -97,7 +98,7 @@ final class LoginUserUseCaseTest extends TestCase
         $dummy_user = new User(
             id: uuid_create(UUID_TYPE_RANDOM),
             nickname: 'nickname',
-            email: 'test@example.com',
+            email: new Email('test@example.com'),
             password_hash: password_hash($raw_password, PASSWORD_BCRYPT),
             created_at: new DateTimeImmutable(),
             updated_at: new DateTimeImmutable()
@@ -106,7 +107,7 @@ final class LoginUserUseCaseTest extends TestCase
         $this->user_repository_mock
             ->expects($this->once())
             ->method('findByEmail')
-            ->with('test@example.com')
+            ->with(new Email('test@example.com'))
             ->willReturn($dummy_user);
 
         $token = $this->use_case->execute('test@example.com', $raw_password);

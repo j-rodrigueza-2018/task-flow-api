@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Entity;
 
 use App\Domain\Exception\ValidationException;
+use App\Domain\ValueObject\Email;
 use DateTimeImmutable;
 use OpenApi\Attributes as OA;
 
@@ -37,9 +38,9 @@ final class User
             type: 'string',
             format: 'email',
             example: 'john.doe@example.com',
-            description: 'The user email address.'
+            description: 'The user email address, always in lowercase.'
         )]
-        private string $email,
+        private Email $email,
 
         // We do not expose the password hash in the OpenAPI documentation for security reasons.
         private string $password_hash,
@@ -69,10 +70,6 @@ final class User
         if (mb_strlen($nickname) < 4 || mb_strlen($nickname) > 20) {
             throw new ValidationException('The nickname must be between 4 and 20 characters long.');
         }
-
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new ValidationException('The email is not valid.');
-        }
     }
 
     public function getId(): string
@@ -85,7 +82,7 @@ final class User
         return $this->nickname;
     }
 
-    public function getEmail(): string
+    public function getEmail(): Email
     {
         return $this->email;
     }

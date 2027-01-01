@@ -16,6 +16,7 @@ use App\Domain\Exception\ValidationException;
 use App\Domain\Repository\BoardRepository;
 use App\Domain\Repository\BoardUserRepository;
 use App\Domain\Repository\UserRepository;
+use App\Domain\ValueObject\Email;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -35,7 +36,7 @@ final class AddUserToBoardUseCaseTest extends TestCase
         $this->board_user_repository_mock = $this->createMock(BoardUserRepository::class);
 
         $now = new DateTimeImmutable();
-        $user = new User(uuid_create(UUID_TYPE_RANDOM), 'nickname', 'test@example.com', 'password_hash', $now, $now);
+        $user = new User(uuid_create(UUID_TYPE_RANDOM), 'nickname', new Email('test@example.com'), 'password_hash', $now, $now);
         $this->use_case = new AddUserToBoardUseCase(
             $this->board_repository_mock,
             $this->board_user_repository_mock,

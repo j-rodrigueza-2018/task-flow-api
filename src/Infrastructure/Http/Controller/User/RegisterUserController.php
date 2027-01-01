@@ -29,7 +29,7 @@ final class RegisterUserController
             required: ['nickname', 'email', 'password'],
             properties: [
                 new OA\Property(property: 'nickname', type: 'string', example: 'johndoe', description: 'The desired nickname (4-20 chars).'),
-                new OA\Property(property: 'email', type: 'string', format: 'email', example: 'john.doe@example.com', description: 'A valid email address.'),
+                new OA\Property(property: 'email', type: 'string', format: 'email', example: 'john.doe@example.com', description: 'A valid email address. It is case insensitive and stored in lowercase.'),
                 new OA\Property(property: 'password', type: 'string', format: 'password', example: 'SuperSecret123!', description: 'The user password (min 8 chars, max 72 bytes in UTF-8).')
             ]
         )

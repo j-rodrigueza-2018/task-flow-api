@@ -6,6 +6,7 @@ namespace App\Domain\Repository;
 
 use App\Domain\Entity\User;
 use App\Domain\Exception\ConflictException;
+use App\Domain\ValueObject\Email;
 
 interface UserRepository
 {
@@ -41,9 +42,9 @@ interface UserRepository
     /**
      * Finds a user by their email.
      *
-     * @param string $email The email of the user to find.
+     * @param Email $email The email of the user to find.
      *
      * @return User|null The found user or null if not found.
      */
-    public function findByEmail(string $email): ?User;
+    public function findByEmail(Email $email): ?User;
 }

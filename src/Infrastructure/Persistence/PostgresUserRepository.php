@@ -7,6 +7,7 @@ namespace App\Infrastructure\Persistence;
 use App\Domain\Entity\User;
 use App\Domain\Exception\ConflictException;
 use App\Domain\Repository\UserRepository;
+use App\Domain\ValueObject\Email;
 use DateTimeImmutable;
 use Override;
 use PDO;
@@ -42,7 +43,7 @@ final class PostgresUserRepository implements UserRepository
             $stmt->execute([
                 ':id' => $user->getId(),
                 ':nickname' => $user->getNickname(),
-                ':email' => $user->getEmail(),
+                ':email' => $user->getEmail()->getValue(),
                 ':password_hash' => $user->getPasswordHash(),
                 ':created_at' => $user->getCreatedAt()->format('Y-m-d H:i:s'),
                 ':updated_at' => $user->getUpdatedAt()->format('Y-m-d H:i:s'),
@@ -78,10 +79,10 @@ final class PostgresUserRepository implements UserRepository
     }
 
     #[Override]
-    public function findByEmail(string $email): ?User
+    public function findByEmail(Email $email): ?User
     {
         $stmt = $this->pdo->prepare('SELECT * FROM users WHERE email = :email');
-        $stmt->execute([':email' => $email]);
+        $stmt->execute([':email' => $email->getValue()]);
 
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$row) {
@@ -103,7 +104,7 @@ final class PostgresUserRepository implements UserRepository
         return new User(
             $row_data['id'],
             $row_data['nickname'],
-            $row_data['email'],
+            new Email($row_data['email']),
             $row_data['password_hash'],
             new DateTimeImmutable($row_data['created_at']),
             new DateTimeImmutable($row_data['updated_at'])
