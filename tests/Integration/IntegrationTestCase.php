@@ -10,6 +10,7 @@ use App\Domain\Entity\Task;
 use App\Domain\Entity\TaskUser;
 use App\Domain\Entity\User;
 use App\Domain\Enum\BoardRole;
+use App\Infrastructure\Persistence\Migration\MigrationRunner;
 use App\Infrastructure\Persistence\PostgresBoardRepository;
 use App\Infrastructure\Persistence\PostgresBoardUserRepository;
 use App\Infrastructure\Persistence\PostgresTaskRepository;
@@ -97,9 +98,7 @@ abstract class IntegrationTestCase extends TestCase
         $server->exec('CREATE DATABASE ' . self::DATABASE_NAME);
 
         $pdo = self::connect(self::DATABASE_NAME);
-        foreach (glob(__DIR__ . '/../../database/migrations/*.sql') as $migration_file) {
-            $pdo->exec(file_get_contents($migration_file));
-        }
+        new MigrationRunner($pdo, __DIR__ . '/../../database/migrations')->run();
 
         return $pdo;
     }

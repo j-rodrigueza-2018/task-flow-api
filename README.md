@@ -83,6 +83,7 @@ docker-compose exec php composer install
 ```bash
 docker-compose exec php php bin/migrate.php
 ```
+*Executed migrations are recorded in the `schema_migrations` table, so you can run the command again at any time to apply only the pending ones.*
 
 ## 🧪 Testing
 
